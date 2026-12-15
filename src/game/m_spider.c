@@ -493,7 +493,7 @@ spider_melee
 */
 static void spider_melee(edict_t *self)
 {
-	gi.bprintf(PRINT_MEDIUM, "spider_melee\n");
+	gi.bprintf(PRINT_HIGH, "spider_melee\n");
 
 	if (random() < 0.5f)
 	{

@@ -7,6 +7,7 @@ void trigger_enable(edict_t *self, edict_t *other, edict_t *activator);
 #define CAMERA_DEFAULT_WAIT		3.0f
 #define CAMERA_PATH_DEFAULT_SPEED	100.0f
 #define CAMERA_PATH_STOPPED		-1.0f
+#define CAMERA_MAX_STEPS_PER_THINK	64
 
 static edict_t *DummyBody_Find(edict_t *player);
 static void DummyBody_Sync(edict_t *player, edict_t *body);
@@ -369,6 +370,15 @@ static void Camera_MoveStep(edict_t *self)
 		VectorSubtract(self->movetarget->s.origin, self->s.origin, delta);
 		VectorCopy(delta, self->oblivion.deatom_origin);
 		distance = VectorLength(self->oblivion.deatom_origin);
+		if (distance <= 0.0f)
+		{
+			self->oblivion.deatom_f_34c = 0.0f;
+			self->oblivion.deatom_v_340[2] = 0.0f;
+			VectorClear(self->velocity);
+			self->oblivion.deatom_state = 3;
+			self->oblivion.deatom_f_32c = level.time;
+			return;
+		}
 		self->oblivion.deatom_f_34c = distance;
 		VectorNormalize(self->oblivion.deatom_origin);
 
@@ -450,7 +460,19 @@ static void Camera_MoveStep(edict_t *self)
 		}
 
 		if (self->movetarget)
-			self->movetarget = G_PickTarget(self->movetarget->target);
+		{
+			edict_t *next = self->movetarget->target ? G_PickTarget(self->movetarget->target) : NULL;
+			if (next == self->movetarget)
+			{
+				self->movetarget = NULL;
+				self->oblivion.deatom_f_32c = 0.0f;
+				self->oblivion.deatom_state = 0;
+			}
+			else
+			{
+				self->movetarget = next;
+			}
+		}
 
 		VectorClear(self->velocity);
 		VectorClear(self->avelocity);
@@ -564,9 +586,10 @@ static void Camera_Think(edict_t *self)
 {
 	vec3_t	target;
 	vec3_t	target_dir;
+	int		steps = 0;
 
 	if (self->wait != CAMERA_PATH_STOPPED &&
-		self->timestamp + self->wait < level.time)
+		self->timestamp + self->wait <= level.time)
 	{
 		Camera_Deactivate(self);
 		return;
@@ -580,7 +603,8 @@ static void Camera_Think(edict_t *self)
 
 	while (self->movetarget &&
 		self->oblivion.deatom_f_32c != 0.0f &&
-		self->oblivion.deatom_f_32c <= level.time)
+		self->oblivion.deatom_f_32c <= level.time &&
+		steps++ < CAMERA_MAX_STEPS_PER_THINK)
 	{
 		Camera_MoveStep(self);
 	}
@@ -699,7 +723,7 @@ static void TriggerCamera_Fire(edict_t *self)
 			camera;
 			camera = G_Find(camera, FOFS(targetname), self->target))
 		{
-			if (!camera->classname || strcmp(camera->classname, "misc_camera") != 0)
+			if (!camera->classname || Q_stricmp(camera->classname, "misc_camera") != 0)
 				continue;
 
 			if (self->wait != 0.0f)
@@ -868,6 +892,8 @@ Camera_TargetThink
 */
 static void Camera_TargetThink(edict_t *self)
 {
+	int	steps = 0;
+
 	if (self->movetarget)
 	{
 		if (self->delay == CAMERA_PATH_STOPPED)
@@ -881,8 +907,10 @@ static void Camera_TargetThink(edict_t *self)
 			return;
 		}
 
-		while (self->oblivion.deatom_f_32c != 0.0f &&
-			self->oblivion.deatom_f_32c <= level.time)
+		while (self->movetarget &&
+			self->oblivion.deatom_f_32c != 0.0f &&
+			self->oblivion.deatom_f_32c <= level.time &&
+			steps++ < CAMERA_MAX_STEPS_PER_THINK)
 		{
 			Camera_MoveStep(self);
 		}

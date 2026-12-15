@@ -681,16 +681,16 @@ void deatom_think(edict_t *self) {
 
 	self->s.frame = (self->s.frame + 2) % 15;
 
-	if (!self->deatom_target_ent || !self->deatom_target_ent->inuse)
+	if (!self->enemy || !self->enemy->inuse)
 	{
-		self->deatom_target_ent = NULL;
+		self->enemy = NULL;
 		self->think = G_FreeEdict;
 		self->nextthink = level.time + 60.0f;
 		return;
 	}
 
-	VectorCopy(self->deatom_target_ent->s.origin, target_dir);
-	target_dir[2] += self->deatom_target_ent->viewheight;
+	VectorCopy(self->enemy->s.origin, target_dir);
+	target_dir[2] += self->enemy->viewheight;
 	VectorSubtract(target_dir, self->s.origin, target_dir);
 	VectorNormalize(target_dir);
 
@@ -845,7 +845,7 @@ void fire_deatom(edict_t *self, vec3_t start, vec3_t dir, int damage,
 		}
 	}
 
-	deatom->deatom_target_ent = best_ent;
+	deatom->enemy = best_ent;
 
 	deatom->think = deatom_think;
 	deatom->nextthink = level.time + 0.1f;
@@ -869,16 +869,3 @@ void monster_fire_deatom(edict_t *self, vec3_t start, vec3_t dir, int damage,
 	fire_deatom(self, start, dir, damage, speed);
 }
 
-/*
-================
-monster_footstep
-
-Plays a footstep sound.
-================
-*/
-void monster_footstep(edict_t *self) {
-  if (self->s.modelindex == 255)
-    return; // Spectator or invisible?
-
-  // Placeholder or default behavior
-}

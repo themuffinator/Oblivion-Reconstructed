@@ -461,7 +461,7 @@ class SpiderRegressionTests(unittest.TestCase):
 		die_block = extract_function_block(self.source_text, "spider_die")
 		dead_block = extract_function_block(self.source_text, "spider_dead")
 
-		self.assertIn('gi.bprintf(PRINT_MEDIUM, "spider_melee\\n");', melee_block)
+		self.assertIn('gi.bprintf(PRINT_HIGH, "spider_melee\\n");', melee_block)
 		self.assertIn("if (random() < 0.5f)", melee_block)
 		self.assertIn("self->monsterinfo.currentmove = &spider_move_melee_primary;", melee_block)
 		self.assertIn("self->monsterinfo.currentmove = &spider_move_melee_secondary;", melee_block)

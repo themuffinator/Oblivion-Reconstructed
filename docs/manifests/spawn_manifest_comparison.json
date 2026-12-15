@@ -7446,17 +7446,25 @@
   "missing_in_repo": [],
   "spawnflag_mismatches": {
     "func_rotating": {
+      "checks": [
+        [
+          1,
+          8,
+          16
+        ],
+        [
+          1,
+          2,
+          4,
+          8,
+          16,
+          64,
+          128
+        ]
+      ],
       "sets": [
         [
           1
-        ],
-        []
-      ]
-    },
-    "func_water": {
-      "sets": [
-        [
-          32
         ],
         []
       ]

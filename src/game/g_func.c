@@ -570,6 +570,10 @@ TOUCH_PAIN will hurt players when the brush is moving.
 */
 
 #define ROTATING_START_ON 1
+#define ROTATING_REVERSE 2
+#define ROTATING_X_AXIS 4
+#define ROTATING_Y_AXIS 8
+#define ROTATING_Q2_TOUCH_PAIN 16
 #define ROTATING_TOUCH_PAIN 2
 #define ROTATING_ANIMATED 8
 #define ROTATING_ANIMATED_FAST 16
@@ -577,172 +581,252 @@ TOUCH_PAIN will hurt players when the brush is moving.
 
 void rotating_accel(edict_t *self);
 void rotating_decel(edict_t *self);
+void rotating_done(edict_t *self);
 
+/*
+=================
+rotating_is_oblivion_mode
+=================
+*/
+static qboolean rotating_is_oblivion_mode(edict_t *self) {
+	return !VectorCompare(self->rotate_speed, vec3_origin) ||
+	       !VectorCompare(self->rotate, vec3_origin) ||
+	       self->duration > 0.0f;
+}
+
+/*
+=================
+rotating_touch_pain_enabled
+=================
+*/
+static qboolean rotating_touch_pain_enabled(edict_t *self) {
+	if (rotating_is_oblivion_mode(self))
+		return (self->spawnflags & ROTATING_TOUCH_PAIN) != 0;
+	return (self->spawnflags & ROTATING_Q2_TOUCH_PAIN) != 0;
+}
+
+/*
+=================
+rotating_accel
+=================
+*/
 void rotating_accel(edict_t *self) {
-  float current_speed;
+	float current_speed;
 
-  current_speed = VectorLength(self->avelocity);
+	current_speed = VectorLength(self->avelocity);
 
-  if (current_speed >= (self->speed - self->accel)) {
-    VectorScale(self->movedir, self->speed, self->avelocity);
-    // G_UseTargets(self, self);
-    self->think = NULL;
-  } else {
-    current_speed += self->accel;
-    VectorScale(self->movedir, current_speed, self->avelocity);
-    self->nextthink = level.time + FRAMETIME;
-    self->think = rotating_accel;
-  }
+	if (current_speed >= (self->speed - self->accel)) {
+		VectorScale(self->movedir, self->speed, self->avelocity);
+		self->think = NULL;
+	} else {
+		current_speed += self->accel;
+		VectorScale(self->movedir, current_speed, self->avelocity);
+		self->nextthink = level.time + FRAMETIME;
+		self->think = rotating_accel;
+	}
 }
 
+/*
+=================
+rotating_decel
+=================
+*/
 void rotating_decel(edict_t *self) {
-  float current_speed;
-  current_speed = VectorLength(self->avelocity);
+	float current_speed;
+	current_speed = VectorLength(self->avelocity);
 
-  if (current_speed <= self->decel) {
-    VectorClear(self->avelocity);
-    G_UseTargets(self, self);
-    self->touch = NULL;
-    self->think = NULL;
-  } else {
-    current_speed -= self->decel;
-    VectorScale(self->movedir, current_speed, self->avelocity);
-    self->nextthink = level.time + FRAMETIME;
-    self->think = rotating_decel;
-  }
+	if (current_speed <= self->decel) {
+		VectorClear(self->avelocity);
+		self->touch = NULL;
+		self->think = NULL;
+	} else {
+		current_speed -= self->decel;
+		VectorScale(self->movedir, current_speed, self->avelocity);
+		self->nextthink = level.time + FRAMETIME;
+		self->think = rotating_decel;
+	}
 }
 
-// Mangle / Partial Rotation logic
+/*
+=================
+rotating_loop_wait
+=================
+*/
 void rotating_loop_wait(edict_t *self) {
-  VectorCopy(self->moveinfo.start_angles, self->s.angles);
-  self->moveinfo.state = STATE_BOTTOM;
-  AngleMove_Calc(self, self->moveinfo.endfunc);
+	self->moveinfo.state = STATE_UP;
+	AngleMove_Calc(self, rotating_done);
 }
 
+/*
+=================
+rotating_done
+=================
+*/
 void rotating_done(edict_t *self) {
-  self->moveinfo.state =
-      (self->moveinfo.state == STATE_UP) ? STATE_TOP : STATE_BOTTOM;
+	int i;
 
-  G_UseTargets(self, self);
+	self->moveinfo.state = STATE_TOP;
 
-  if (self->spawnflags & ROTATING_LOOP) {
-    self->think = rotating_loop_wait;
-    self->nextthink = level.time + self->wait;
-  } else {
-    self->touch = NULL;
-  }
+	if (self->spawnflags & ROTATING_LOOP) {
+		for (i = 0; i < 3; i++)
+			self->s.angles[i] = (float)((int)self->s.angles[i] % 360);
+		VectorCopy(self->s.angles, self->moveinfo.start_angles);
+		VectorAdd(self->s.angles, self->rotate, self->moveinfo.end_angles);
+		self->think = rotating_loop_wait;
+		self->nextthink = level.time +
+		                  (self->moveinfo.wait > 0.0f ? self->moveinfo.wait : FRAMETIME);
+	} else {
+		self->touch = NULL;
+	}
 }
 
 void rotating_blocked(edict_t *self, edict_t *other) {
-  T_Damage(other, self, self, vec3_origin, other->s.origin, vec3_origin,
-           self->dmg, 1, 0, MOD_CRUSH);
+	T_Damage(other, self, self, vec3_origin, other->s.origin, vec3_origin,
+	         self->dmg, 1, 0, MOD_CRUSH);
 }
 
 void rotating_touch(edict_t *self, edict_t *other, cplane_t *plane,
                     csurface_t *surf) {
-  if (self->avelocity[0] || self->avelocity[1] || self->avelocity[2])
-    T_Damage(other, self, self, vec3_origin, other->s.origin, vec3_origin,
-             self->dmg, 1, 0, MOD_CRUSH);
+	if (self->avelocity[0] || self->avelocity[1] || self->avelocity[2])
+		T_Damage(other, self, self, vec3_origin, other->s.origin, vec3_origin,
+		         self->dmg, 1, 0, MOD_CRUSH);
 }
 
+/*
+=================
+rotating_use
+=================
+*/
 void rotating_use(edict_t *self, edict_t *other, edict_t *activator) {
-  // Partial Rotation (Mangle)
-  if (self->style == 1) // Using style=1 to mark "Mangle" mode
-  {
-    if (self->moveinfo.state == STATE_BOTTOM) {
-      self->moveinfo.state = STATE_UP;
-      if (self->spawnflags & ROTATING_TOUCH_PAIN)
-        self->touch = rotating_touch;
-      AngleMove_Calc(self, rotating_done);
-    } else if (self->moveinfo.state == STATE_TOP) {
-      self->moveinfo.state = STATE_DOWN;
-      if (self->spawnflags & ROTATING_TOUCH_PAIN)
-        self->touch = rotating_touch;
-      AngleMove_Calc(self, rotating_done);
-    }
-    return;
-  }
+	// Partial rotation (Oblivion 'rotate' key): one-shot per retail 0x100083c0
+	if (self->style == 1) {
+		self->use = NULL;
+		self->moveinfo.state = STATE_UP;
+		if (rotating_touch_pain_enabled(self))
+			self->touch = rotating_touch;
+		AngleMove_Calc(self, rotating_done);
+		return;
+	}
 
-  // Continuous Rotation
-  if (!VectorCompare(self->avelocity, vec3_origin)) {
-    // Stop
-    self->s.sound = 0;
+	// Continuous rotation
+	if (!VectorCompare(self->avelocity, vec3_origin)) {
+		self->s.sound = 0;
 
-    if (self->decel)
-      rotating_decel(self);
-    else {
-      VectorClear(self->avelocity);
-      self->touch = NULL;
-      G_UseTargets(self, self);
-    }
-  } else {
-    // Start
-    self->s.sound = self->moveinfo.sound_middle;
+		if (self->decel > 0.0f)
+			rotating_decel(self);
+		else {
+			VectorClear(self->avelocity);
+			self->touch = NULL;
+		}
+	} else {
+		self->s.sound = self->moveinfo.sound_middle;
 
-    if (self->accel) {
-      self->think = rotating_accel;
-      self->nextthink = level.time + FRAMETIME;
-      VectorScale(self->movedir, self->accel, self->avelocity);
-    } else {
-      VectorScale(self->movedir, self->speed, self->avelocity);
-      G_UseTargets(self, self);
-    }
+		if (self->accel > 0.0f) {
+			self->think = rotating_accel;
+			self->nextthink = level.time + FRAMETIME;
+			VectorScale(self->movedir, self->accel, self->avelocity);
+		} else {
+			VectorScale(self->movedir, self->speed, self->avelocity);
+		}
 
-    if (self->spawnflags & ROTATING_TOUCH_PAIN)
-      self->touch = rotating_touch;
-  }
+		if (rotating_touch_pain_enabled(self))
+			self->touch = rotating_touch;
+	}
 }
 
+/*
+=================
+SP_func_rotating
+=================
+*/
 void SP_func_rotating(edict_t *ent) {
-  ent->solid = SOLID_BSP;
-  ent->movetype = MOVETYPE_PUSH;
+	qboolean oblivion_mode;
 
-  // Standard Q2 Axis logic fallback
-  VectorClear(ent->movedir);
-  ent->movedir[1] = 1.0;
+	ent->solid = SOLID_BSP;
+	ent->movetype = MOVETYPE_PUSH;
 
-  if (!ent->speed)
-    ent->speed = 100;
-  if (!ent->dmg)
-    ent->dmg = 2;
-  ent->accel *= FRAMETIME;
-  ent->decel *= FRAMETIME;
+	if (st.noise)
+		ent->moveinfo.sound_middle = gi.soundindex(st.noise);
 
-  // Oblivion: Check for 'speeds' (rotate_speed) or 'mangle' (rotate)
-  if (!VectorCompare(ent->rotate_speed, vec3_origin)) // "speeds" key
-  {
-    VectorCopy(ent->rotate_speed, ent->movedir);
-    ent->speed = VectorNormalize(ent->movedir);
-  } else if (!VectorCompare(ent->rotate, vec3_origin)) // "mangle" key
-  {
-    ent->style = 1; // Mark as Mangle mode
-    VectorCopy(ent->s.angles, ent->moveinfo.start_angles);
-    VectorAdd(ent->s.angles, ent->rotate, ent->moveinfo.end_angles);
-    ent->moveinfo.state = STATE_BOTTOM;
-    ent->moveinfo.endfunc = rotating_done;
+	// Oblivion 'mangle' sets initial brush angles (retail 0x10008942)
+	if (!VectorCompare(ent->mangle, vec3_origin))
+		VectorCopy(ent->mangle, ent->s.angles);
 
-    float dist = VectorLength(ent->rotate);
+	if (!ent->dmg)
+		ent->dmg = 2;
+	if (!ent->speed && VectorCompare(ent->rotate_speed, vec3_origin))
+		ent->speed = 100;
 
-    if (ent->duration > 0)
-      ent->moveinfo.speed = dist / ent->duration;
-    else
-      ent->moveinfo.speed = ent->speed;
-  }
+	if (ent->accel < 0.0f)
+		ent->accel = 0.0f;
+	else
+		ent->accel *= FRAMETIME;
 
-  ent->use = rotating_use;
-  if (ent->dmg)
-    ent->blocked = rotating_blocked;
+	if (ent->decel < 0.0f)
+		ent->decel = 0.0f;
+	else
+		ent->decel *= FRAMETIME;
 
-  if (ent->spawnflags & ROTATING_START_ON)
-    ent->use(ent, NULL, NULL);
+	if (ent->duration < 0.0f)
+		ent->duration = 0.0f;
+	if (ent->wait < 0.0f)
+		ent->wait = 0.0f;
+	ent->moveinfo.wait = ent->wait;
 
-  if (ent->spawnflags & ROTATING_ANIMATED)
-    ent->s.effects |= EF_ANIM_ALL;
-  if (ent->spawnflags & ROTATING_ANIMATED_FAST)
-    ent->s.effects |= EF_ANIM_ALLFAST;
+	oblivion_mode = rotating_is_oblivion_mode(ent);
 
-  gi.setmodel(ent, ent->model);
-  gi.linkentity(ent);
+	if (!VectorCompare(ent->rotate_speed, vec3_origin)) {
+		VectorCopy(ent->rotate_speed, ent->movedir);
+		ent->speed = VectorNormalize(ent->movedir);
+	} else if (!VectorCompare(ent->rotate, vec3_origin)) {
+		float dist;
+
+		ent->style = 1;
+		VectorCopy(ent->s.angles, ent->moveinfo.start_angles);
+		VectorAdd(ent->s.angles, ent->rotate, ent->moveinfo.end_angles);
+		ent->moveinfo.state = STATE_BOTTOM;
+		ent->moveinfo.endfunc = rotating_done;
+
+		dist = VectorLength(ent->rotate);
+		if (ent->duration > 0.0f)
+			ent->moveinfo.speed = dist / ent->duration;
+		else
+			ent->moveinfo.speed = ent->speed;
+	} else {
+		// Stock Q2 axis selection for scalar-speed rotating brushes
+		VectorClear(ent->movedir);
+		if (ent->spawnflags & ROTATING_X_AXIS)
+			ent->movedir[2] = 1.0f;
+		else if (ent->spawnflags & ROTATING_Y_AXIS)
+			ent->movedir[0] = 1.0f;
+		else
+			ent->movedir[1] = 1.0f;
+
+		if (ent->spawnflags & ROTATING_REVERSE)
+			VectorNegate(ent->movedir, ent->movedir);
+	}
+
+	ent->use = rotating_use;
+	if (ent->dmg)
+		ent->blocked = rotating_blocked;
+
+	if (ent->spawnflags & ROTATING_START_ON)
+		ent->use(ent, NULL, NULL);
+
+	if (oblivion_mode) {
+		if (ent->spawnflags & ROTATING_ANIMATED)
+			ent->s.effects |= EF_ANIM_ALL;
+		if (ent->spawnflags & ROTATING_ANIMATED_FAST)
+			ent->s.effects |= EF_ANIM_ALLFAST;
+	} else {
+		if (ent->spawnflags & 64)
+			ent->s.effects |= EF_ANIM_ALL;
+		if (ent->spawnflags & 128)
+			ent->s.effects |= EF_ANIM_ALLFAST;
+	}
+
+	gi.setmodel(ent, ent->model);
+	gi.linkentity(ent);
 }
 
 /*
@@ -1509,6 +1593,8 @@ void SP_func_water(edict_t *self) {
 
   if (!self->wait)
     self->wait = -1;
+  if (self->wait == -1)
+    self->spawnflags |= DOOR_TOGGLE;
   self->moveinfo.wait = self->wait;
 
   self->use = door_use;
@@ -1733,8 +1819,8 @@ void SP_func_train(edict_t *self) {
       self->health = 100;
     if (!self->count)
       self->count = 10;
-    if (!self->dmg_radius)
-      self->dmg_radius = (float)(self->dmg * self->count + 40);
+    if (!self->wait)
+      self->wait = (float)(self->dmg * self->count + 40);
     self->die = func_explosive_explode;
     self->takedamage = DAMAGE_YES;
     if (!self->mass)

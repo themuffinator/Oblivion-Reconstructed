@@ -842,12 +842,13 @@ void SP_monster_tank (edict_t *self)
 
 	if (self->spawnflags & SPAWNFLAG_CORPSE)
 	{
-		self->s.skinnum |= 1;
-		self->health = -1;
-		self->deadflag = DEAD_DEAD;
-		self->takedamage = DAMAGE_YES;
 		self->s.frame = FRAME_death132;
-		tank_dead (self);
+		self->s.skinnum |= 1;
+		VectorSet (self->mins, -16, -16, -16);
+		VectorSet (self->maxs, 16, 16, 0);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
 		return;
 	}
 
@@ -868,4 +869,7 @@ void SP_monster_tank (edict_t *self)
 	self->monsterinfo.scale = MODEL_SCALE;
 
 	walkmonster_start(self);
+
+	if (strcmp(self->classname, "monster_tank_commander") == 0)
+		self->s.skinnum |= 2;
 }

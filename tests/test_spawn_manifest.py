@@ -126,14 +126,14 @@ class SpawnManifestSnapshotTest(unittest.TestCase):
             "func_door should not clear spawnflag bit 0 (START_OPEN) to mirror retail behaviour",
         )
 
-    def test_func_water_does_not_toggle_spawnflags(self) -> None:
+    def test_func_water_sets_toggle_spawnflag_on_wait_minus_one(self) -> None:
         current, _ = self._extract_manifest()
         repo_manifest = current.get("combined", {}).get("repo", {})
         water_flags = repo_manifest.get("func_water", {}).get("spawnflags", {})
-        self.assertNotIn(
+        self.assertIn(
             32,
             water_flags.get("sets", []),
-            "func_water should not rewrite spawnflags (e.g., DOOR_TOGGLE) when seeded",
+            "func_water should set DOOR_TOGGLE (bit 5 / 32) when wait == -1 per retail 0x1000a19c",
         )
 
     def test_monster_spawners_and_defaults_are_present(self) -> None:

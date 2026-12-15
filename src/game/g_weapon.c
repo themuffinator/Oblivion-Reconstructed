@@ -792,7 +792,7 @@ void fire_rail(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick)
 		}
 		else
 		{
-			if ((tr.ent->svflags & SVF_MONSTER) || (tr.ent->client))
+			if ((tr.ent->svflags & SVF_MONSTER) || (tr.ent->client) || (tr.ent->solid == SOLID_BBOX))
 				ignore = tr.ent;
 			else
 				ignore = NULL;
@@ -1311,7 +1311,7 @@ void fire_obliterator_projectile(edict_t *self, vec3_t start, vec3_t dir,
 	rocket->solid = SOLID_BBOX;
 	VectorClear(rocket->mins);
 	VectorClear(rocket->maxs);
-	rocket->s.effects |= EF_ROCKET;
+	rocket->s.effects |= EF_GRENADE;
 	rocket->s.modelindex = gi.modelindex("models/objects/rocket/tris.md2");
 	rocket->owner = self;
 	rocket->touch = rocket_touch;
@@ -1665,7 +1665,7 @@ static void proximity_mine_explode(edict_t *self)
 			gi.WriteByte(TE_ROCKET_EXPLOSION);
 	}
 	gi.WritePosition(origin);
-	gi.multicast(self->s.origin, MULTICAST_PHS);
+	gi.multicast(self->s.origin, MULTICAST_PVS);
 
 	G_FreeEdict(self);
 }

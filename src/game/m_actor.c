@@ -560,7 +560,6 @@ void SP_misc_actor(edict_t *self)
 		self->s.frame = corpse_frames[rand() % 3];
 		self->health = -1;
 		self->deadflag = DEAD_DEAD;
-		self->takedamage = DAMAGE_YES;
 		VectorSet(self->mins, -16, -16, -24);
 		VectorSet(self->maxs, 16, 16, -8);
 		self->svflags |= SVF_DEADMONSTER;

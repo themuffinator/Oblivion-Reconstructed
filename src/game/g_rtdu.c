@@ -279,7 +279,7 @@ static void RTDU_TurretAttack(edict_t *self)
 	gi.WriteByte(svc_muzzleflash);
 	gi.WriteShort(self - g_edicts);
 	gi.WriteByte(MZ_MACHINEGUN);
-	gi.multicast(start, MULTICAST_PVS);
+	gi.multicast(self->s.origin, MULTICAST_PVS);
 
 	PlayerNoise(owner, start, PNOISE_WEAPON);
 }

@@ -51,6 +51,8 @@ field_t fields[] = {
 	{"rotate_vec", FOFS(rotate), F_VECTOR},
 	{"speeds", FOFS(rotate_speed), F_VECTOR},
 	{"speeds_vec", FOFS(rotate_speed), F_VECTOR},
+	{"mangle", FOFS(mangle), F_VECTOR},
+	{"mangle_vec", FOFS(mangle), F_VECTOR},
 	{"move_origin", FOFS(move_origin), F_VECTOR},
 	{"move_angles", FOFS(move_angles), F_VECTOR},
 	{"mission_id", FOFS(oblivion.mission_id), F_LSTRING},

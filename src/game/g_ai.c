@@ -225,7 +225,7 @@ static qboolean Actor_FindFollowTarget (edict_t *self)
 	self->monsterinfo.aiflags |= AI_ACTOR_FOLLOW;
 
 	dist = VectorLength(dir);
-	if (dist >= 100.0f)
+	if (dist > 100.0f)
 		self->monsterinfo.walk(self);
 	else
 		self->monsterinfo.stand(self);
@@ -608,7 +608,7 @@ void HuntTarget (edict_t *self)
 	self->ideal_yaw = vectoyaw(vec);
 	// wait a while before first attack
 	if (!(self->monsterinfo.aiflags & AI_STAND_GROUND))
-		AttackFinished (self, 1);
+		AttackFinished (self, random());
 }
 
 void FoundTarget (edict_t *self)

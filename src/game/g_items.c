@@ -496,7 +496,7 @@ qboolean Pickup_Ammo(edict_t *ent, edict_t *other) {
   if (weapon && !oldcount) {
     if (other->client->pers.weapon != ent->item &&
         (!deathmatch->value ||
-         other->client->pers.weapon == FindItem("Plasma Pistol")))
+         other->client->pers.weapon == FindItem("blaster")))
       other->client->newweapon = ent->item;
   }
 
@@ -1219,6 +1219,18 @@ gitem_t itemlist[] = {
      "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav "
      "weapons/hgrenb1a.wav weapons/hgrenb2a.wav "},
 
+    /*QUAKED ammo_mines (.3 .3 1) (-16 -16 -16) (16 16 16)
+     */
+    {"ammo_mines", Pickup_Ammo, Use_Weapon, Drop_Ammo, Weapon_ProximityMines,
+     "misc/am_pkup.wav", "models/items/ammo/mines/tris.md2", 0,
+     "models/weapons/v_mine/tris.md2",
+     /* icon */ "a_mines",
+     /* pickup */ "Mines",
+     /* width */ 3, 1, "Mines", IT_AMMO | IT_WEAPON, 0, NULL, AMMO_MINES,
+     /* precache */
+     "models/objects/mine/tris.md2 weapons/hgrent1a.wav weapons/hgrena1b.wav "
+     "weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav"},
+
     /*QUAKED ammo_detpack (.3 .3 1) (-16 -16 -16) (16 16 16)
      */
     {"ammo_detpack", Pickup_Ammo, Use_Weapon, Drop_Ammo, Weapon_DetonationPack,
@@ -1233,17 +1245,25 @@ gitem_t itemlist[] = {
      "weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav "
      "weapons/hgrenb2a.wav models/weapons/v_detonator/tris.md2"},
 
-    /*QUAKED ammo_mines (.3 .3 1) (-16 -16 -16) (16 16 16)
+    /*QUAKED ammo_dod (.3 .3 1) (-16 -16 -16) (16 16 16)
      */
-    {"ammo_mines", Pickup_Ammo, Use_Weapon, Drop_Ammo, Weapon_ProximityMines,
-     "misc/am_pkup.wav", "models/items/ammo/mines/tris.md2", 0,
-     "models/weapons/v_mine/tris.md2",
-     /* icon */ "a_mines",
-     /* pickup */ "Mines",
-     /* width */ 3, 1, "Mines", IT_AMMO | IT_WEAPON, 0, NULL, AMMO_MINES,
-     /* precache */
-     "models/objects/mine/tris.md2 weapons/hgrent1a.wav weapons/hgrena1b.wav "
-     "weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav"},
+    {"ammo_dod", Pickup_Ammo, Use_Weapon, Drop_Ammo, Weapon_DOD,
+     "misc/am_pkup.wav", "models/weapons/g_dod/tris.md2", EF_ROTATE,
+     "models/weapons/v_dod/tris.md2",
+     /* icon */ "a_dod",
+     /* pickup */ "DOD",
+     /* width */ 2, 1, "DOD", IT_AMMO | IT_WEAPON, WEAP_DONUT, NULL, AMMO_DOD,
+     /* precache */ "sound/dod/hum.wave sound/dod/dod.wav"},
+
+    /*QUAKED weapon_dod (.3 .3 1) (-16 -16 -16) (16 16 16)
+     */
+    {"weapon_dod", Pickup_Ammo, Use_Weapon, Drop_Ammo, Weapon_DOD,
+     "misc/am_pkup.wav", "models/weapons/g_dod/tris.md2", EF_ROTATE,
+     "models/weapons/v_dod/tris.md2",
+     /* icon */ "a_dod",
+     /* pickup */ "DOD", 2, 1, "DOD", IT_AMMO | IT_WEAPON,
+     WEAP_DONUT, NULL, AMMO_DOD,
+     /* precache */ "sound/dod/hum.wave sound/dod/dod.wav"},
 
     /*QUAKED weapon_grenadelauncher (.3 .3 1) (-16 -16 -16) (16 16 16)
      */
@@ -1331,35 +1351,6 @@ gitem_t itemlist[] = {
      "models/objects/deatom/tris.md2 deatom/dfire.wav deatom/dfly.wav "
      "deatom/dimpact.wav"},
 
-    /*QUAKED ammo_dod (.3 .3 1) (-16 -16 -16) (16 16 16)
-     */
-    {"ammo_dod", Pickup_Ammo, Use_Weapon, Drop_Ammo, Weapon_DOD,
-     "misc/am_pkup.wav", "models/weapons/g_dod/tris.md2", EF_ROTATE,
-     "models/weapons/v_dod/tris.md2",
-     /* icon */ "a_dod",
-     /* pickup */ "DOD",
-     /* width */ 2, 1, "DOD", IT_AMMO | IT_WEAPON, WEAP_DONUT, NULL, AMMO_DOD,
-     /* precache */ "sound/dod/hum.wave sound/dod/dod.wav"},
-
-    /*QUAKED weapon_dod (.3 .3 1) (-16 -16 -16) (16 16 16)
-     */
-    {"weapon_dod", Pickup_Ammo, Use_Weapon, Drop_Ammo, Weapon_DOD,
-     "misc/am_pkup.wav", "models/weapons/g_dod/tris.md2", EF_ROTATE,
-     "models/weapons/v_dod/tris.md2",
-     /* icon */ "a_dod",
-     /* pickup */ "DOD", 2, 1, "DOD", IT_AMMO | IT_WEAPON,
-     WEAP_DONUT, NULL, AMMO_DOD,
-     /* precache */ "sound/dod/hum.wave sound/dod/dod.wav"},
-
-    /*QUAKED weapon_rtdu (.3 .3 1) (-16 -16 -16) (16 16 16)
-     */
-    {"weapon_rtdu", Pickup_RTDU, rtdu_use, Drop_RTDU, NULL,
-     "misc/w_pkup.wav", "models/objects/rtdu/rtdu.md2", 0, NULL,
-     /* icon */ "w_rtdu",
-     /* pickup */ "RTDU", 1, 1, NULL, IT_POWERUP | IT_STAY_COOP,
-     0, NULL, 0,
-     /* precache */ ""},
-
     /*QUAKED weapon_plasma_rifle (.3 .3 1) (-16 -16 -16) (16 16 16)
      */
     {"weapon_plasma_rifle", Pickup_Weapon, Use_Weapon, Drop_Weapon,
@@ -1380,9 +1371,36 @@ gitem_t itemlist[] = {
      NULL, 0,
      /* precache */ ""},
 
+    /*QUAKED weapon_rtdu (.3 .3 1) (-16 -16 -16) (16 16 16)
+     */
+    {"weapon_rtdu", Pickup_RTDU, rtdu_use, Drop_RTDU, NULL,
+     "misc/w_pkup.wav", "models/objects/rtdu/rtdu.md2", 0, NULL,
+     /* icon */ "w_rtdu",
+     /* pickup */ "RTDU", 1, 1, NULL, IT_POWERUP | IT_STAY_COOP,
+     0, NULL, 0,
+     /* precache */ ""},
+
     //
     // AMMO ITEMS
     //
+
+    /*QUAKED ammo_pistolplasma (.3 .3 1) (-16 -16 -16) (16 16 16)
+     */
+    {"ammo_pistolplasma", Pickup_Ammo, NULL, Drop_Ammo, NULL,
+     "misc/am_pkup.wav", NULL, 0, NULL,
+     /* icon */ "a_plasma1",
+     /* pickup */ "PistolPlasma",
+     /* width */ 3, 100, NULL, IT_AMMO, 0, NULL, AMMO_PISTOLPLASMA,
+     /* precache */ ""},
+
+    /*QUAKED ammo_rifleplasma (.3 .3 1) (-16 -16 -16) (16 16 16)
+     */
+    {"ammo_rifleplasma", Pickup_RiflePlasma, NULL, NULL, NULL, "misc/am_pkup.wav",
+     "models/items/plasmapack/tris.md2", EF_ROTATE, NULL,
+     /* icon */ "a_plasma2",
+     /* pickup */ "Rifle Plasma",
+     /* width */ 3, 50, NULL, IT_AMMO | IT_POWERUP, 0, NULL, AMMO_RIFLEPLASMA,
+     /* precache */ ""},
 
     /*QUAKED ammo_shells (.3 .3 1) (-16 -16 -16) (16 16 16)
      */
@@ -1427,24 +1445,6 @@ gitem_t itemlist[] = {
      /* icon */ "a_slugs",
      /* pickup */ "Slugs",
      /* width */ 3, 10, NULL, IT_AMMO, 0, NULL, AMMO_SLUGS,
-     /* precache */ ""},
-
-    /*QUAKED ammo_pistolplasma (.3 .3 1) (-16 -16 -16) (16 16 16)
-     */
-    {"ammo_pistolplasma", Pickup_Ammo, NULL, Drop_Ammo, NULL,
-     "misc/am_pkup.wav", NULL, 0, NULL,
-     /* icon */ "a_plasma1",
-     /* pickup */ "PistolPlasma",
-     /* width */ 3, 100, NULL, IT_AMMO, 0, NULL, AMMO_PISTOLPLASMA,
-     /* precache */ ""},
-
-    /*QUAKED ammo_rifleplasma (.3 .3 1) (-16 -16 -16) (16 16 16)
-     */
-    {"ammo_rifleplasma", Pickup_RiflePlasma, NULL, NULL, NULL, "misc/am_pkup.wav",
-     "models/items/plasmapack/tris.md2", EF_ROTATE, NULL,
-     /* icon */ "a_plasma2",
-     /* pickup */ "Rifle Plasma",
-     /* width */ 3, 50, NULL, IT_AMMO | IT_POWERUP, 0, NULL, AMMO_RIFLEPLASMA,
      /* precache */ ""},
 
 	//

@@ -32,8 +32,10 @@ class RetailParityFixesRegressionTest(unittest.TestCase):
 		touch = extract_function_block(monster_src, "deatom_touch")
 		fire = extract_function_block(monster_src, "fire_deatom")
 
-		self.assertIn("!self->deatom_target_ent->inuse", think)
-		self.assertNotIn("deatom_target_ent->client", think)
+		self.assertIn("!self->enemy->inuse", think)
+		self.assertNotIn("deatom_target_ent", think)
+		self.assertNotIn("deatom_target_ent", fire)
+		self.assertIn("deatom->enemy = best_ent;", fire)
 		self.assertIn("roll = self->s.angles[ROLL];", think)
 		self.assertIn("self->s.angles[ROLL] = roll;", think)
 		self.assertIn("TE_FLECHETTE", touch)
@@ -154,8 +156,15 @@ class RetailParityFixesRegressionTest(unittest.TestCase):
 		func_src = (SRC / "g_func.c").read_text(encoding="utf-8")
 		self.assertIn("#define ROTATING_LOOP 32", func_src)
 		rot_use = extract_function_block(func_src, "rotating_use")
-		self.assertIn("if (self->decel)", rot_use)
+		self.assertIn("if (self->decel > 0.0f)", rot_use)
 		self.assertGreaterEqual(rot_use.count("self->touch = rotating_touch;"), 2)
+		self.assertIn("self->use = NULL;", rot_use)
+		self.assertNotIn("G_UseTargets", rot_use)
+		self.assertNotIn("G_UseTargets", extract_function_block(func_src, "rotating_done"))
+		self.assertNotIn("G_UseTargets", extract_function_block(func_src, "rotating_decel"))
+		self.assertIn("if (self->wait == -1)", extract_function_block(func_src, "SP_func_water"))
+		self.assertIn("self->spawnflags |= DOOR_TOGGLE;", extract_function_block(func_src, "SP_func_water"))
+		self.assertIn("self->wait = (float)(self->dmg * self->count + 40);", extract_function_block(func_src, "SP_func_train"))
 
 		misc_src = (SRC / "g_misc.c").read_text(encoding="utf-8")
 		self.assertIn('strncmp (other->classname, "misc_camera", 11)', extract_function_block(misc_src, "path_corner_touch"))
@@ -164,6 +173,77 @@ class RetailParityFixesRegressionTest(unittest.TestCase):
 
 		target_src = (SRC / "g_target.c").read_text(encoding="utf-8")
 		self.assertIn("self->owner = &g_edicts[0];", extract_function_block(target_src, "target_laser_think"))
+
+	def test_round2_retail_parity_fixes(self) -> None:
+		weapon_src = (SRC / "g_weapon.c").read_text(encoding="utf-8")
+		self.assertIn("tr.ent->solid == SOLID_BBOX", extract_function_block(weapon_src, "fire_rail"))
+		oblit_fire = extract_function_block(weapon_src, "fire_obliterator_projectile")
+		self.assertIn("EF_GRENADE", oblit_fire)
+		self.assertNotIn("EF_ROCKET", oblit_fire)
+		mine_exp = extract_function_block(weapon_src, "proximity_mine_explode")
+		self.assertIn("MULTICAST_PVS", mine_exp)
+		self.assertNotIn("MULTICAST_PHS", mine_exp)
+
+		rtdu_src = (SRC / "g_rtdu.c").read_text(encoding="utf-8")
+		self.assertIn("gi.multicast(self->s.origin, MULTICAST_PVS);", extract_function_block(rtdu_src, "RTDU_TurretAttack"))
+
+		items_src = (SRC / "g_items.c").read_text(encoding="utf-8")
+		self.assertIn('FindItem("blaster")', extract_function_block(items_src, "Pickup_Ammo"))
+		itemlist_pos = [
+			items_src.index('"ammo_mines"'),
+			items_src.index('"ammo_detpack"'),
+			items_src.index('"ammo_dod"'),
+			items_src.index('"weapon_dod"'),
+			items_src.index('"weapon_grenadelauncher"'),
+			items_src.index('"weapon_deatomizer"'),
+			items_src.index('"weapon_plasma_rifle"'),
+			items_src.index('"weapon_remote_detonator"'),
+			items_src.index('"weapon_rtdu"'),
+			items_src.index('"ammo_pistolplasma"'),
+			items_src.index('"ammo_rifleplasma"'),
+			items_src.index('"ammo_shells"'),
+		]
+		self.assertEqual(itemlist_pos, sorted(itemlist_pos))
+
+		hud_src = (SRC / "p_hud.c").read_text(encoding="utf-8")
+		help_block = extract_function_block(hud_src, "HelpComputer")
+		self.assertIn("game.helpmessage1", help_block)
+		self.assertIn("game.helpmessage2", help_block)
+
+		actor_spawn = extract_function_block((SRC / "m_actor.c").read_text(encoding="utf-8"), "SP_misc_actor")
+		corpse_section = actor_spawn.split("if (self->spawnflags & ACTOR_SPAWNFLAG_CORPSE)")[1].split("return;")[0]
+		self.assertNotIn("takedamage", corpse_section)
+
+		flash_src = (SRC / "m_flash.c").read_text(encoding="utf-8")
+		self.assertIn("30.0, -18.0, 3.0,", flash_src)
+		self.assertIn("30.0, 18.0, 3.0,", flash_src)
+
+		ai_src = (SRC / "g_ai.c").read_text(encoding="utf-8")
+		self.assertIn("if (dist > 100.0f)", extract_function_block(ai_src, "Actor_FindFollowTarget"))
+		self.assertIn("AttackFinished (self, random());", extract_function_block(ai_src, "HuntTarget"))
+
+		misc_src = (SRC / "g_misc.c").read_text(encoding="utf-8")
+		exp_block = extract_function_block(misc_src, "func_explosive_explode")
+		self.assertIn("radius = self->wait;", exp_block)
+		self.assertNotIn("self->dmg_radius", exp_block)
+		exp_spawn = extract_function_block(misc_src, "SP_func_explosive")
+		self.assertIn("self->wait = (float)(self->dmg * self->count + 40);", exp_spawn)
+		dest_spawn = extract_function_block(misc_src, "SP_info_teleport_dest")
+		self.assertIn("VectorSet (self->mins, -32, -32, -24);", dest_spawn)
+		self.assertIn("VectorSet (self->maxs, 32, 32, 16);", dest_spawn)
+
+		trig_src = (SRC / "g_trigger.c").read_text(encoding="utf-8")
+		tp_touch = extract_function_block(trig_src, "trigger_teleport_touch")
+		self.assertIn("G_Find(NULL, FOFS(targetname), self->target);", tp_touch)
+		self.assertNotIn("touch_debounce_time", tp_touch)
+
+		save_src = (SRC / "g_save.c").read_text(encoding="utf-8")
+		self.assertIn('{"mangle", FOFS(mangle), F_VECTOR},', save_src)
+		self.assertIn('{"mangle_vec", FOFS(mangle), F_VECTOR},', save_src)
+
+		cam_src = (SRC / "g_camera.c").read_text(encoding="utf-8")
+		self.assertIn("CAMERA_MAX_STEPS_PER_THINK", cam_src)
+		self.assertIn("if (next == self->movetarget)", extract_function_block(cam_src, "Camera_MoveStep"))
 
 
 if __name__ == "__main__":

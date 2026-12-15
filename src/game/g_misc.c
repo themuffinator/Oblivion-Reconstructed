@@ -867,26 +867,26 @@ void SP_info_notnull (edict_t *self)
 };
 
 
-/*QUAKED info_teleport_dest (1 0 0) (-64 -64 -96) (32 32 64)
+/*QUAKED info_teleport_dest (1 0 0) (-32 -32 -24) (32 32 16)
 Point teleporters at these. The entity is invisible, non-solid, and stores the
 teleport exit position and facing for trigger_teleport.
 */
 void SP_info_teleport_dest (edict_t *self)
 {
-        VectorClear (self->velocity);
-        VectorClear (self->avelocity);
+	VectorClear (self->velocity);
+	VectorClear (self->avelocity);
 
-        VectorCopy (self->s.origin, self->move_origin);
-        VectorCopy (self->s.angles, self->move_angles);
+	VectorCopy (self->s.origin, self->move_origin);
+	VectorCopy (self->s.angles, self->move_angles);
 
-        self->movetype = MOVETYPE_NONE;
-        self->solid = SOLID_NOT;
-        self->svflags |= SVF_NOCLIENT;
+	self->movetype = MOVETYPE_NONE;
+	self->solid = SOLID_NOT;
+	self->svflags |= SVF_NOCLIENT;
 
-        VectorSet (self->mins, -64, -64, -96);
-        VectorSet (self->maxs, 32, 32, 64);
+	VectorSet (self->mins, -32, -32, -24);
+	VectorSet (self->maxs, 32, 32, 16);
 
-        gi.linkentity (self);
+	gi.linkentity (self);
 }
 
 
@@ -1115,16 +1115,16 @@ void func_explosive_explode (edict_t *self, edict_t *inflictor, edict_t *attacke
 
 	self->takedamage = DAMAGE_NO;
 
-	if (self->count)
+	if (self->dmg && self->count)
 	{
 		int		radius_damage;
 		float	radius;
 
 		radius_damage = self->dmg * self->count;
-		radius = self->dmg_radius;
+		radius = self->wait;
 		if (!radius)
 			radius = (float)(radius_damage + 40);
-		T_RadiusDamage (self, attacker, radius_damage, NULL, radius, MOD_EXPLOSIVE);
+		T_RadiusDamage (self, attacker, (float)radius_damage, NULL, radius, MOD_EXPLOSIVE);
 	}
 
 	VectorSubtract (self->s.origin, inflictor->s.origin, self->velocity);
@@ -1220,12 +1220,15 @@ void SP_func_explosive (edict_t *self)
 	if (self->spawnflags & 4)
 		self->s.effects |= EF_ANIM_ALLFAST;
 
+	if (!self->count)
+		self->count = 1;
+	if (!self->wait)
+		self->wait = (float)(self->dmg * self->count + 40);
+
 	if (self->use != func_explosive_use)
 	{
 		if (!self->health)
 			self->health = 100;
-		if (!self->count)
-			self->count = 1;
 		self->die = func_explosive_explode;
 		self->takedamage = DAMAGE_YES;
 	}

@@ -340,7 +340,7 @@ kigrax_walk
 */
 static void kigrax_walk(edict_t *self)
 {
-	gi.dprintf("walking...\n");
+	gi.bprintf(PRINT_MEDIUM, "walking...\n");
 
 	if (random() < KIGRAX_STAND_SELECT_CHANCE)
 		self->monsterinfo.currentmove = &kigrax_move_walk2;
@@ -355,7 +355,7 @@ kigrax_run
 */
 static void kigrax_run(edict_t *self)
 {
-	gi.dprintf("running...\n");
+	gi.bprintf(PRINT_MEDIUM, "running...\n");
 
 	if (self->monsterinfo.aiflags & AI_STAND_GROUND)
 	{

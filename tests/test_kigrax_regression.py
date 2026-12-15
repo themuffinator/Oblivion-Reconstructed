@@ -234,8 +234,8 @@ class KigraxBehaviorRegression(unittest.TestCase):
     def test_walk_and_run_keep_retail_debug_strings(self) -> None:
         walk_block = extract_function_block(self.source_text, "kigrax_walk")
         run_block = extract_function_block(self.source_text, "kigrax_run")
-        self.assertIn('gi.dprintf("walking...\\n");', walk_block)
-        self.assertIn('gi.dprintf("running...\\n");', run_block)
+        self.assertIn('gi.bprintf(PRINT_MEDIUM, "walking...\\n");', walk_block)
+        self.assertIn('gi.bprintf(PRINT_MEDIUM, "running...\\n");', run_block)
 
     def test_attack_and_melee_dispatchers_install_retail_moves(self) -> None:
         attack_block = extract_function_block(self.source_text, "kigrax_attack")

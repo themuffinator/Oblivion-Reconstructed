@@ -230,11 +230,7 @@ static void Mission_RebuildHelpMessages_Internal (void)
         int i;
 
         if (state->objective_count <= 0)
-        {
-                Com_sprintf (game.helpmessage1, sizeof(game.helpmessage1), "No active objectives");
-                game.helpmessage2[0] = '\0';
                 return;
-        }
 
         for (i = 0; i < state->objective_count; i++)
         {

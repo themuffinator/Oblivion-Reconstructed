@@ -11,7 +11,6 @@ cyborg
 #include "g_oblivion_monster.h"
 
 #define MODEL_SCALE 1.0f
-#define AI_MANUAL_STEERING 0x00000800
 
 enum {
 	FRAME_walk1 = 0,
@@ -487,7 +486,7 @@ static void cyborg_attack_start(edict_t *self)
 	VectorScale(forward, -100.0f, self->velocity);
 	self->velocity[2] = 250.0f;
 	self->groundentity = NULL;
-	self->monsterinfo.aiflags |= AI_MANUAL_STEERING;
+	self->monsterinfo.aiflags |= AI_DUCKED;
 	self->touch = cyborg_touch;
 	self->monsterinfo.attack_finished = level.time + 3.0f;
 }
@@ -503,7 +502,7 @@ static void cyborg_attack_end(edict_t *self)
 	{
 		gi.sound(self, CHAN_WEAPON, sound_thud, 1, ATTN_NORM, 0);
 		self->monsterinfo.attack_finished = 0;
-		self->monsterinfo.aiflags &= ~AI_MANUAL_STEERING;
+		self->monsterinfo.aiflags &= ~AI_DUCKED;
 	}
 }
 

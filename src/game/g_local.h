@@ -1350,6 +1350,7 @@ struct edict_s {
   vec3_t rotate;          // rotation delta or absolute angles
   vec3_t rotate_speed;    // angular speed overrides
   vec3_t duration_vector; // axis-specific durations (optional)
+  vec3_t mangle;          // Oblivion initial angle vector override
 
   float teleport_time;
 
@@ -1377,4 +1378,4 @@ void fire_deatom(edict_t *self, vec3_t start, vec3_t dir, int damage,
                  int speed);
 void monster_fire_deatom(edict_t *self, vec3_t start, vec3_t dir, int damage,
                          int speed);
-void monster_footstep(edict_t *self);
+

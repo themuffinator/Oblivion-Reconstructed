@@ -199,12 +199,13 @@ class CameraReferenceTest(unittest.TestCase):
 		self.assertIn("self->oblivion.deatom_v_340[2] = remaining_speed;", move_block)
 		self.assertIn('gi.bprintf(PRINT_HIGH, "no main move\\n");', move_block)
 		self.assertIn("self->delay = self->movetarget->delay;", move_block)
-		self.assertIn("self->movetarget = G_PickTarget(self->movetarget->target);", move_block)
+		self.assertIn("G_PickTarget(self->movetarget->target)", move_block)
+		self.assertIn("if (next == self->movetarget)", move_block)
 
 	def test_camera_think_matches_recovered_tracking_and_schedule_logic(self) -> None:
 		think_block = _extract_function_block(self.g_camera_source, "Camera_Think")
 
-		self.assertIn("self->timestamp + self->wait < level.time", think_block)
+		self.assertIn("self->timestamp + self->wait <= level.time", think_block)
 		self.assertIn("self->delay == CAMERA_PATH_STOPPED", think_block)
 		self.assertIn("Camera_MoveStep(self);", think_block)
 		self.assertIn("if (self->enemy && !self->enemy->inuse)", think_block)
@@ -243,7 +244,7 @@ class CameraReferenceTest(unittest.TestCase):
 
 		self.assertIn("if (self->nextthink)", fire_block)
 		self.assertIn("for (camera = G_Find(NULL, FOFS(targetname), self->target);", fire_block)
-		self.assertIn('strcmp(camera->classname, "misc_camera") != 0', fire_block)
+		self.assertIn('Q_stricmp(camera->classname, "misc_camera") != 0', fire_block)
 		self.assertIn("if (self->wait != 0.0f)", fire_block)
 		self.assertIn("camera->wait = self->wait;", fire_block)
 		self.assertIn("camera->target = self->pathtarget;", fire_block)

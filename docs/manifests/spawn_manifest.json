@@ -13464,8 +13464,12 @@
         "assignments": [],
         "checks": [
           1,
+          2,
+          4,
           8,
-          16
+          16,
+          64,
+          128
         ],
         "clears": [],
         "sets": []
@@ -13537,7 +13541,9 @@
           1
         ],
         "clears": [],
-        "sets": []
+        "sets": [
+          32
+        ]
       }
     },
     "grenade": {
@@ -14851,7 +14857,6 @@
     "target_rocket": {
       "defaults": {
         "count": 120.0,
-        "dmg_radius": 120.0,
         "speed": 650.0
       },
       "function": "SP_target_rocket",

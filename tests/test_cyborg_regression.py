@@ -396,7 +396,7 @@ class CyborgRegressionTests(unittest.TestCase):
         self.assertIn("self->velocity[2] = 250.0f;", attack_start_block)
         self.assertLess(
             attack_start_block.index("self->groundentity = NULL;"),
-            attack_start_block.index("self->monsterinfo.aiflags |= AI_MANUAL_STEERING;"),
+            attack_start_block.index("self->monsterinfo.aiflags |= AI_DUCKED;"),
             "Backflip setup no longer matches the recovered retail ground-clear then manual-steering order",
         )
         self.assertIn("self->monsterinfo.attack_finished = level.time + 3.0f;", attack_start_block)
@@ -408,7 +408,7 @@ class CyborgRegressionTests(unittest.TestCase):
         )
         self.assertLess(
             attack_end_block.index("self->monsterinfo.attack_finished = 0;"),
-            attack_end_block.index("self->monsterinfo.aiflags &= ~AI_MANUAL_STEERING;"),
+            attack_end_block.index("self->monsterinfo.aiflags &= ~AI_DUCKED;"),
             "Retail landing cleanup clears manual steering after resetting the timeout",
         )
         self.assertIn("if (self->health > 0)", touch_block)

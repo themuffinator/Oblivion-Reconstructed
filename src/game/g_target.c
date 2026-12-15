@@ -501,7 +501,7 @@ static void target_rocket_fire (edict_t *self, edict_t *other, edict_t *activato
 	(void)activator;
 
 	fire_rocket (self, self->s.origin, self->movedir, self->dmg,
-		(int)self->speed, self->dmg_radius, self->count);
+		(int)self->speed, self->delay, self->count);
 	gi.sound (self, CHAN_VOICE, self->noise_index, 1, ATTN_NORM, 0);
 }
 
@@ -520,8 +520,8 @@ void SP_target_rocket (edict_t *self)
 		self->dmg = 100 + (int)(random() * 20.0f);
 	if (!self->count)
 		self->count = 120;
-	if (!self->dmg_radius)
-		self->dmg_radius = 120;
+	if (!self->delay)
+		self->delay = 120.0f;
 	if (!self->speed)
 		self->speed = 650;
 

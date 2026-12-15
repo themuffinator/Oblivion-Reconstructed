@@ -328,13 +328,13 @@ vec3_t monster_flash_offset [] =
 
 // --- End Xian Shit ---
 
-// ROGUE
+// OBLIVION
 // note that the above really ends at 137
-// carrier machineguns
-// MZ2_CARRIER_MACHINEGUN_L1
-	56,	-32, 32,
-// MZ2_CARRIER_MACHINEGUN_R1
-	56,	32, 32,
+// spider rockets (0x8a / 0x8b)
+// SPIDER_MZ_LEFT					138
+	30.0, -18.0, 3.0,
+// SPIDER_MZ_RIGHT					139
+	30.0, 18.0, 3.0,
 // MZ2_CARRIER_GRENADE
 	42,	24, 50,
 // MZ2_TURRET_MACHINEGUN			141

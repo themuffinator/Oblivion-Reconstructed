@@ -35,12 +35,19 @@ class TankRetailRegression(unittest.TestCase):
 
 		self.assertIn('self->s.modelindex = gi.modelindex ("models/monsters/tank/tris.md2");', spawn_block)
 		self.assertIn('if (self->spawnflags & SPAWNFLAG_CORPSE)', spawn_block)
-		self.assertIn('self->health = -1;', spawn_block)
-		self.assertIn('self->deadflag = DEAD_DEAD;', spawn_block)
-		self.assertIn('self->takedamage = DAMAGE_YES;', spawn_block)
 		self.assertIn('self->s.frame = FRAME_death132;', spawn_block)
-		self.assertIn('tank_dead (self);', spawn_block)
+		self.assertIn('self->s.skinnum |= 1;', spawn_block)
+		self.assertIn('VectorSet (self->mins, -16, -16, -16);', spawn_block)
+		self.assertIn('VectorSet (self->maxs, 16, 16, 0);', spawn_block)
+		self.assertIn('self->svflags |= SVF_DEADMONSTER;', spawn_block)
+		self.assertIn('self->nextthink = 0;', spawn_block)
+		self.assertNotIn('self->takedamage = DAMAGE_YES;', spawn_block)
+		self.assertNotIn('tank_dead (self);', spawn_block)
 		self.assertNotIn('Monster_SpawnCorpse', spawn_block)
+		self.assertGreater(
+			spawn_block.rindex('self->s.skinnum |= 2;'),
+			spawn_block.index('walkmonster_start(self);'),
+		)
 
 	def test_commander_skin_is_assigned_before_corpse_return(self) -> None:
 		spawn_block = extract_function_block(self.source_text, "SP_monster_tank")

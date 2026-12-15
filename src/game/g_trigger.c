@@ -676,34 +676,16 @@ static void trigger_teleport_normalize_angles(vec3_t angles)
 	}
 }
 
-static edict_t *trigger_teleport_find_destination(edict_t *self)
-{
-	edict_t *ent = NULL;
-	edict_t *fallback = NULL;
-
-	while ((ent = G_Find(ent, FOFS(targetname), self->target)) != NULL)
-	{
-		if (!ent->classname)
-			continue;
-
-		if (!Q_stricmp(ent->classname, "info_teleport_dest"))
-			return ent;
-
-		if (!fallback && !Q_stricmp(ent->classname, "misc_teleporter_dest"))
-			fallback = ent;
-	}
-
-	return fallback;
-}
-
+/*
+=================
+trigger_teleport_touch
+=================
+*/
 static void trigger_teleport_touch(edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
 	edict_t *dest;
 	vec3_t dest_angles;
 	int i;
-
-	if (self->touch_debounce_time > level.time)
-		return;
 
 	if (!other)
 		return;
@@ -726,7 +708,7 @@ static void trigger_teleport_touch(edict_t *self, edict_t *other, cplane_t *plan
 	if (!self->target)
 		return;
 
-	dest = trigger_teleport_find_destination(self);
+	dest = G_Find(NULL, FOFS(targetname), self->target);
 	if (!dest)
 	{
 		gi.dprintf ("Couldn't find destination\n");
@@ -746,7 +728,6 @@ static void trigger_teleport_touch(edict_t *self, edict_t *other, cplane_t *plan
 	VectorClear(other->avelocity);
 	other->groundentity = NULL;
 	other->teleport_time = level.time;
-	self->touch_debounce_time = level.time + self->wait;
 
 	if (!(self->spawnflags & TELEPORT_SF_NOEFFECTS))
 	{
@@ -778,14 +759,15 @@ static void trigger_teleport_touch(edict_t *self, edict_t *other, cplane_t *plan
 	gi.linkentity(other);
 }
 
+/*
+=================
+SP_trigger_teleport
+=================
+*/
 void SP_trigger_teleport (edict_t *self)
 {
 	if (!self->target)
-	{
 		gi.dprintf ("teleporter without a target.\n");
-		G_FreeEdict (self);
-		return;
-	}
 
 	self->movetype = MOVETYPE_NONE;
 	self->solid = SOLID_TRIGGER;
@@ -805,10 +787,10 @@ void SP_trigger_teleport (edict_t *self)
 		self->use = trigger_teleport_activate;
 
 		if (self->spawnflags & TELEPORT_SF_NOMONSTER)
-			gi.dprintf ("ignored NOMONSTER spawnflag on trigger_teleport\n");
+			gi.bprintf (PRINT_HIGH, "ignored NOMONSTER spawnflag on trigger_teleport\n");
 		if (self->spawnflags & TELEPORT_SF_NOPLAYER)
-			gi.dprintf ("ignored NOPLAYER spawnflag on trigger_teleport\n");
-		gi.dprintf ("ignored NOTOUCH spawnflag on trigger_teleport\n");
+			gi.bprintf (PRINT_HIGH, "ignored NOPLAYER spawnflag on trigger_teleport\n");
+		gi.bprintf (PRINT_HIGH, "ignored NOTOUCH spawnflag on trigger_teleport\n");
 	}
 	else
 	{
