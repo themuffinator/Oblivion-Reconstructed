@@ -50,6 +50,7 @@ field_t fields[] = {
 	{"rotate", FOFS(rotate), F_VECTOR},
 	{"rotate_vec", FOFS(rotate), F_VECTOR},
 	{"speeds", FOFS(rotate_speed), F_VECTOR},
+	{"speeds_vec", FOFS(rotate_speed), F_VECTOR},
 	{"move_origin", FOFS(move_origin), F_VECTOR},
 	{"move_angles", FOFS(move_angles), F_VECTOR},
 	{"mission_id", FOFS(oblivion.mission_id), F_LSTRING},
@@ -794,4 +795,6 @@ void ReadLevel (char *filename)
 			if (strcmp(ent->classname, "target_crosslevel_target") == 0)
 				ent->nextthink = level.time + ent->delay;
 	}
+
+	G_ScreenFade_RebuildActive ();
 }

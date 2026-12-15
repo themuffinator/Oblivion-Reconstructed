@@ -390,6 +390,7 @@ trigger_push
 */
 
 #define PUSH_ONCE		1
+#define PUSH_START_OFF	2
 
 static int windsound;
 
@@ -419,7 +420,23 @@ void trigger_push_touch (edict_t *self, edict_t *other, cplane_t *plane, csurfac
 }
 
 
-/*QUAKED trigger_push (.5 .5 .5) ? PUSH_ONCE
+/*
+=================
+trigger_push_use
+=================
+*/
+void trigger_push_use (edict_t *self, edict_t *other, edict_t *activator)
+{
+	(void)other;
+	(void)activator;
+
+	if (self->touch)
+		self->touch = NULL;
+	else
+		self->touch = trigger_push_touch;
+}
+
+/*QUAKED trigger_push (.5 .5 .5) ? PUSH_ONCE START_OFF
 Pushes the player
 "speed"		defaults to 1000
 */
@@ -427,7 +444,9 @@ void SP_trigger_push (edict_t *self)
 {
 	InitTrigger (self);
 	windsound = gi.soundindex ("misc/windfly.wav");
-	self->touch = trigger_push_touch;
+	self->use = trigger_push_use;
+	if (!(self->spawnflags & PUSH_START_OFF))
+		self->touch = trigger_push_touch;
 	if (!self->speed)
 		self->speed = 1000;
 	gi.linkentity (self);

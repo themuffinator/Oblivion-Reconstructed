@@ -365,6 +365,10 @@ void ClientObituary (edict_t *self, edict_t *inflictor, edict_t *attacker)
 			case MOD_BFG_BLAST:
 				message = "should have used a smaller gun";
 				break;
+			case MOD_TARGET_LASER:
+			case MOD_MINE_SPLASH:
+				message = "has a short memory";
+				break;
 			default:
 				if (IsNeutral(self))
 					message = "killed itself";
@@ -458,6 +462,7 @@ void ClientObituary (edict_t *self, edict_t *inflictor, edict_t *attacker)
 				message2 = "'s personal space";
 				break;
 			case MOD_MINE:
+			case MOD_MINE_SPLASH:
 				message = "found that mine";
 				message2 = " had misplaced";
 				break;
@@ -533,7 +538,8 @@ void TossClientWeapon (edict_t *self)
 	item = self->client->pers.weapon;
 	if (! self->client->pers.inventory[self->client->ammo_index] )
 		item = NULL;
-	if (item && (strcmp (item->pickup_name, "Plasma Pistol") == 0))
+	if (item && (strcmp (item->pickup_name, "Blaster") == 0 ||
+		strcmp (item->pickup_name, "Plasma Pistol") == 0))
 		item = NULL;
 
 	if (!((int)(dmflags->value) & DF_QUAD_DROP))
@@ -660,7 +666,18 @@ void player_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int damag
 	self->client->enviro_framenum = 0;
 	self->flags &= ~FL_POWER_ARMOR;
 
-	if (self->health < -40)
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		gi.WriteByte (svc_muzzleflash);
+		gi.WriteShort (self - g_edicts);
+		gi.WriteByte (MZ_LOGOUT | MZ_SILENCED);
+		gi.multicast (self->s.origin, MULTICAST_PVS);
+
+		self->s.event = EV_PLAYER_TELEPORT;
+		self->takedamage = DAMAGE_NO;
+		ThrowClientHead (self, damage);
+	}
+	else if (self->health < -40)
 	{	// gib
 		gi.sound (self, CHAN_BODY, gi.soundindex ("misc/udeath.wav"), 1, ATTN_NORM, 0);
 		for (n= 0; n < 4; n++)
@@ -1393,11 +1410,18 @@ void ClientBeginDeathmatch (edict_t *ent)
 	// locate ent at a spawn point
 	PutClientInServer (ent);
 
-	// send effect
-	gi.WriteByte (svc_muzzleflash);
-	gi.WriteShort (ent-g_edicts);
-	gi.WriteByte (MZ_LOGIN);
-	gi.multicast (ent->s.origin, MULTICAST_PVS);
+	if (level.intermissiontime)
+	{
+		MoveClientToIntermission (ent);
+	}
+	else
+	{
+		// send effect
+		gi.WriteByte (svc_muzzleflash);
+		gi.WriteShort (ent-g_edicts);
+		gi.WriteByte (MZ_LOGIN);
+		gi.multicast (ent->s.origin, MULTICAST_PVS);
+	}
 
 	gi.bprintf (PRINT_HIGH, "%s entered the game\n", ent->client->pers.netname);
 
@@ -1610,6 +1634,7 @@ qboolean ClientConnect (edict_t *ent, char *userinfo)
 	if (game.maxclients > 1)
 		gi.dprintf ("%s connected\n", ent->client->pers.netname);
 
+	ent->svflags = 0;
 	ent->client->pers.connected = true;
 	return true;
 }
@@ -1695,6 +1720,12 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 	int		i, j;
 	pmove_t	pm;
 
+	if (ent->classname && strcmp (ent->classname, "misc_actor") == 0)
+	{
+		gi.dprintf ("ClientThink() on misc_actor\n");
+		return;
+	}
+
 	level.current_entity = ent;
 	client = ent->client;
 
@@ -1713,9 +1744,7 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 	// set up for pmove
 	memset (&pm, 0, sizeof(pm));
 
-	if (client->remote_view_active)
-		client->ps.pmove.pm_type = PM_FREEZE;
-	else if (ent->movetype == MOVETYPE_NOCLIP)
+	if (ent->movetype == MOVETYPE_NOCLIP)
 		client->ps.pmove.pm_type = PM_SPECTATOR;
 	else if (ent->s.modelindex != 255)
 		client->ps.pmove.pm_type = PM_GIB;

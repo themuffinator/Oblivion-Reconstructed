@@ -367,7 +367,7 @@ class CyborgRegressionTests(unittest.TestCase):
             attack_block.index("self->monsterinfo.currentmove = &cyborg_move_attack2;"),
             "Ranged attack fallback order no longer matches the retail 1 -> 3 -> 2 selection",
         )
-        self.assertIn("if (r < 0.6f)", melee_block)
+        self.assertIn("if (r < 0.3f)", melee_block)
         self.assertIn("else if (random() < 0.7f)", melee_block)
         self.assertIn("self->monsterinfo.currentmove = &cyborg_move_melee1;", melee_block)
         self.assertIn("self->monsterinfo.currentmove = &cyborg_move_melee2;", melee_block)
@@ -448,7 +448,8 @@ class CyborgRegressionTests(unittest.TestCase):
         die_block = extract_function_block(self.source_text, "cyborg_die")
 
         self.assertNotIn("cyborg_die_select", self.source_text)
-        self.assertIn("meansOfDeath == 0x23", die_block)
+        self.assertIn("meansOfDeath == MOD_DEATOMIZER", die_block)
+        self.assertIn("BecomeDisintegration(self);", die_block)
         self.assertIn("self->s.skinnum = 1;", die_block)
         self.assertIn("r = random();", die_block)
         self.assertIn("if (r < 0.33f)", die_block)

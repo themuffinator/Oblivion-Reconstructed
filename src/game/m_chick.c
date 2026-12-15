@@ -354,6 +354,12 @@ void chick_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int damage
 {
 	int		n;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{
@@ -656,6 +662,21 @@ void SP_monster_chick (edict_t *self)
 	self->health = 175;
 	self->gib_health = -70;
 	self->mass = 200;
+
+	if (self->spawnflags & SPAWNFLAG_CORPSE)
+	{
+		if (random() < 0.5f)
+			self->s.frame = 59;
+		else
+			self->s.frame = 82;
+		self->s.skinnum |= 1;
+		VectorSet (self->mins, -16, -16, 0);
+		VectorSet (self->maxs, 16, 16, 16);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
+		return;
+	}
 
 	self->pain = chick_pain;
 	self->die = chick_die;

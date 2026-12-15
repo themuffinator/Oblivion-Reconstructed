@@ -2330,10 +2330,10 @@ class RepoParser:
     def _parse_functions(self) -> Dict[str, List[str]]:
         functions: Dict[str, List[str]] = {}
         func_pattern = re.compile(r"^\w[\w\s\*]*\b(SP_[a-zA-Z0-9_]+)\s*\(([^)]*)\)")
-        brace_stack: List[str] = []
-        current_name: Optional[str] = None
-        current_lines: List[str] = []
         for path in self.source_files:
+            brace_stack: List[str] = []
+            current_name: Optional[str] = None
+            current_lines: List[str] = []
             lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
             for line in lines:
                 if current_name is None:
@@ -2367,9 +2367,9 @@ class RepoParser:
         if name in self._function_cache:
             return cached
         func_pattern = re.compile(rf"^\w[\w\s\*]*\b{name}\s*\(([^)]*)\)")
-        brace_stack: List[str] = []
-        current_lines: List[str] = []
         for path in self.source_files:
+            brace_stack: List[str] = []
+            current_lines: List[str] = []
             lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
             for line in lines:
                 if not current_lines:
@@ -2507,7 +2507,35 @@ class RepoParser:
         assign_pattern = re.compile(
             r"\b([a-zA-Z_][a-zA-Z0-9_]*)->([a-zA-Z0-9_\.]+)\s*=\s*([^;]+)"
         )
+        corpse_if_pattern = re.compile(
+            r"\bif\s*\([^)]*spawnflags\s*&\s*(?:SPAWNFLAG_CORPSE|BADASS_SPAWNFLAG_DEAD|ACTOR_SPAWNFLAG_CORPSE)\b"
+        )
+        skip_corpse_depth = 0
+        awaiting_corpse_brace = False
         for line in lines:
+            if awaiting_corpse_brace:
+                opens = line.count("{")
+                closes = line.count("}")
+                if opens:
+                    skip_corpse_depth = opens - closes
+                    awaiting_corpse_brace = False
+                    continue
+                if line.strip():
+                    awaiting_corpse_brace = False
+                    continue
+            elif skip_corpse_depth > 0:
+                skip_corpse_depth += line.count("{") - line.count("}")
+                if skip_corpse_depth < 0:
+                    skip_corpse_depth = 0
+                continue
+            elif corpse_if_pattern.search(line):
+                opens = line.count("{")
+                closes = line.count("}")
+                if opens:
+                    skip_corpse_depth = max(0, opens - closes)
+                else:
+                    awaiting_corpse_brace = True
+                continue
             for match in assign_pattern.finditer(line):
                 field = match.group(2)
                 expr = match.group(3).strip()

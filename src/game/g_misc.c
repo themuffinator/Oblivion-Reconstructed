@@ -111,14 +111,17 @@ static float ScreenFader_Lerp (float start, float end, float frac)
 
 static void ScreenFader_Update (edict_t *self);
 static void ScreenFader_ClearHold (edict_t *self);
+static void ScreenFader_Finish (edict_t *self);
 
 static void ScreenFader_Begin (edict_t *self)
 {
         ScreenFader_RemoveActive (self);
         ScreenFader_EnablePolyblend ();
 
-        if (self->wait <= 0.0f)
-                self->wait = FRAMETIME;
+        if (self->wait <= 0.0f) {
+                ScreenFader_Finish (self);
+                return;
+        }
 
         self->timestamp = level.time;
         self->count = SCREENFADER_STATE_ACTIVE;
@@ -192,6 +195,30 @@ static void misc_screenfader_use (edict_t *self, edict_t *other, edict_t *activa
 void G_ScreenFade_Reset (void)
 {
         screenfader_active_list = NULL;
+}
+
+/*
+=================
+G_ScreenFade_RebuildActive
+=================
+*/
+void G_ScreenFade_RebuildActive (void)
+{
+        int i;
+
+        G_ScreenFade_Reset ();
+
+        for (i = 1; i < globals.num_edicts; i++) {
+                edict_t *ent = &g_edicts[i];
+
+                if (!ent->inuse || !ent->classname)
+                        continue;
+                if (strcmp (ent->classname, "misc_screenfader") != 0)
+                        continue;
+                if (ent->count == SCREENFADER_STATE_ACTIVE ||
+                    ent->count == SCREENFADER_STATE_HOLD)
+                        ScreenFader_AddActive (ent);
+        }
 }
 
 void G_ScreenFade_AddBlend (edict_t *client)
@@ -271,9 +298,6 @@ void SP_misc_screenfader (edict_t *self)
 
         if (self->count > 0)
                 self->wait = (float)self->count;
-
-        if (self->wait <= 0.0f)
-                self->wait = 1.0f;
 
         if (self->random < 0.0f)
                 self->random = 0.0f;
@@ -608,6 +632,33 @@ void BecomeExplosion2 (edict_t *self)
 	G_FreeEdict (self);
 }
 
+/*
+=================
+BecomeDisintegration
+
+Retail sub_1000e460: emits the silenced logout muzzleflash and a one-frame
+EV_PLAYER_TELEPORT temp entity before freeing the disintegrated edict.
+=================
+*/
+void BecomeDisintegration (edict_t *self)
+{
+	edict_t	*temp;
+
+	gi.WriteByte (svc_muzzleflash);
+	gi.WriteShort (self - g_edicts);
+	gi.WriteByte (MZ_LOGOUT | MZ_SILENCED);
+	gi.multicast (self->s.origin, MULTICAST_PVS);
+
+	temp = G_Spawn ();
+	temp->s.event = EV_PLAYER_TELEPORT;
+	temp->nextthink = level.time + FRAMETIME;
+	temp->think = G_FreeEdict;
+	VectorCopy (self->s.origin, temp->s.origin);
+	gi.linkentity (temp);
+
+	G_FreeEdict (self);
+}
+
 
 /*QUAKED path_corner (.5 .3 0) (-8 -8 -8) (8 8 8) TELEPORT
 Target: next path corner
@@ -624,6 +675,9 @@ void path_corner_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface
 {
 	vec3_t		v;
 	edict_t		*next;
+
+	if (other->classname && strncmp (other->classname, "misc_camera", 11) == 0)
+		return;
 
 	if (other->movetarget != self)
 		return;

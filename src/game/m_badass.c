@@ -443,7 +443,7 @@ static void badass_rocket_right(edict_t *self)
 	VectorSubtract(target, start, dir);
 	VectorNormalize(dir);
 
-	fire_oblivion_rocket(self, start, dir, 50, 550, 70.0f, 50, MOD_ROCKET, MOD_R_SPLASH);
+	monster_fire_rocket(self, start, dir, 50, 550, MZ2_TANK_ROCKET_1);
 }
 
 /*
@@ -472,7 +472,7 @@ static void badass_rocket_left(edict_t *self)
 	VectorSubtract(target, start, dir);
 	VectorNormalize(dir);
 
-	fire_oblivion_rocket(self, start, dir, 50, 550, 70.0f, 50, MOD_ROCKET, MOD_R_SPLASH);
+	monster_fire_rocket(self, start, dir, 50, 550, MZ2_TANK_ROCKET_1);
 }
 
 /*
@@ -483,13 +483,13 @@ badass_gib_think
 static void badass_gib_think(edict_t *self)
 {
 	self->nextthink = level.time + 0.1f;
-	if (self->count == 4)
+	if (self->s.frame == 4)
 	{
 		self->nextthink = 0;
 		return;
 	}
 
-	self->count++;
+	self->s.frame++;
 }
 
 /*
@@ -534,19 +534,15 @@ static void badass_die_gibs(edict_t *self)
 		VectorCopy(self->s.origin, gib->s.origin);
 		VectorCopy(self->s.origin, gib->s.old_origin);
 		VectorCopy(self->s.angles, gib->s.angles);
-		VectorCopy(self->s.angles, gib->avelocity);
-		VectorScale(gib->avelocity, 200.0f, gib->avelocity);
-		gib->mass = 0;
-		gib->avelocity[ROLL] = 0.0f;
-		gib->avelocity[YAW] = 0.0f;
+		VectorClear(gib->avelocity);
 		gib->owner = self;
-		gib->movetype = MOVETYPE_BOUNCE;
+		gib->movetype = MOVETYPE_TOSS;
 		gib->solid = SOLID_BBOX;
 		gib->deadflag = DEAD_DEAD;
 		gib->svflags |= SVF_DEADMONSTER;
 		gib->think = badass_gib_think;
 		gib->nextthink = level.time + 0.1f;
-		gib->avelocity[YAW] = ((random() - 0.5f) * 2.0f) * 200.0f;
+		gib->avelocity[YAW] = crandom() * 200.0f;
 
 		gib->s.modelindex = gi.modelindex((char *)badass_gib_defs[i].model);
 		VectorCopy(badass_gib_defs[i].mins, gib->mins);

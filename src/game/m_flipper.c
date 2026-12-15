@@ -333,6 +333,12 @@ void flipper_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int dama
 {
 	int		n;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{

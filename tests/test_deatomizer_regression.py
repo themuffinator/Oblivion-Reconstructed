@@ -51,7 +51,7 @@ class DeatomizerRetailRegression(unittest.TestCase):
 		self.assertIn("if (is_quad)", helper_block)
 		self.assertIn("damage *= 4;", helper_block)
 		self.assertIn("fire_deatom(ent, start, forward, damage, 1000);", helper_block)
-		self.assertIn("gi.WriteByte(MZ_RAILGUN | is_silenced);", helper_block)
+		self.assertIn("gi.WriteByte(MZ_RAILGUN | MZ_SILENCED);", helper_block)
 		self.assertIn('gi.sound(ent, CHAN_VOICE, gi.soundindex("deatom/dfire.wav"), volume,', helper_block)
 		self.assertIn("PlayerNoise(ent, start, PNOISE_WEAPON);", helper_block)
 		self.assertIn("NoAmmoWeaponChange(ent);", helper_block)
@@ -86,7 +86,7 @@ class DeatomizerRetailRegression(unittest.TestCase):
 
 		self.assertIn("else if (self->s.skinnum >= 6)", fire_block)
 		self.assertIn("monster_fire_deatom (self, start, aim, 50, 600);", fire_block)
-		self.assertIn("gi.WriteByte (svc_muzzleflash2);", fire_block)
+		self.assertNotIn("gi.WriteByte (svc_muzzleflash2);", fire_block)
 		self.assertNotIn("self->count", fire_block)
 		self.assertNotIn("fire_deatomizer", fire_block)
 
@@ -96,7 +96,7 @@ class DeatomizerRetailRegression(unittest.TestCase):
 		self.assertIn('sound_pain_ss = gi.soundindex ("soldier/solpain3.wav");', spawn_block)
 		self.assertIn('sound_death_ss = gi.soundindex ("soldier/soldeth3.wav");', spawn_block)
 		self.assertIn('gi.soundindex ("soldier/solatck3.wav");', spawn_block)
-		self.assertIn("self->s.skinnum = 6;", spawn_block)
+		self.assertIn("self->s.skinnum |= 6;", spawn_block)
 		self.assertIn("self->health = 40;", spawn_block)
 		self.assertIn("self->gib_health = -30;", spawn_block)
 		self.assertNotIn("deatom/", spawn_block)

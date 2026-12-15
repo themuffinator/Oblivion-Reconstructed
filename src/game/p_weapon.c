@@ -228,7 +228,11 @@ void ChangeWeapon (edict_t *ent)
 
 	ent->client->weaponstate = WEAPON_ACTIVATING;
 	ent->client->ps.gunframe = 0;
-	ent->client->ps.gunindex = gi.modelindex(ent->client->pers.weapon->view_model);
+	ent->client->remote_view_saved_gunindex = gi.modelindex(ent->client->pers.weapon->view_model);
+	if (ent->client->remote_view_active)
+		ent->client->ps.gunindex = 0;
+	else
+		ent->client->ps.gunindex = ent->client->remote_view_saved_gunindex;
 
 	ent->client->anim_priority = ANIM_PAIN;
 	if(ent->client->ps.pmove.pm_flags & PMF_DUCKED)
@@ -1554,7 +1558,7 @@ static void Weapon_Deatomizer_FireHelper(edict_t *ent, int damage)
 
 	gi.WriteByte(svc_muzzleflash);
 	gi.WriteShort(ent - g_edicts);
-	gi.WriteByte(MZ_RAILGUN | is_silenced);
+	gi.WriteByte(MZ_RAILGUN | MZ_SILENCED);
 	gi.multicast(ent->s.origin, MULTICAST_PVS);
 
 	volume = is_silenced ? 0.5f : 1.0f;
@@ -1729,7 +1733,7 @@ static void Weapon_Obliterator_Fire (edict_t *ent)
 {
 	vec3_t	offset;
 	vec3_t	start;
-	vec3_t	forward, right, up;
+	vec3_t	forward, right;
 	int		damage;
 	int		splash;
 
@@ -1742,10 +1746,7 @@ static void Weapon_Obliterator_Fire (edict_t *ent)
 		splash *= 4;
 	}
 
-	AngleVectors (ent->client->v_angle, forward, right, up);
-	VectorCopy (forward, ent->movedir);
-	VectorCopy (right, ent->pos1);
-	VectorCopy (up, ent->pos2);
+	AngleVectors (ent->client->v_angle, forward, right, NULL);
 	VectorScale (forward, -2, ent->client->kick_origin);
 	ent->client->kick_angles[0] = -1;
 
@@ -1873,7 +1874,7 @@ Weapon_DetonationPack
 */
 void Weapon_DetonationPack (edict_t *ent)
 {
-	static int	pause_frames[]	= {16, 21, 0};
+	static int	pause_frames[]	= {16, 21, 30, 0};
 	static int	fire_frames[]	= {10, 14, 0};
 
 	Weapon_Generic (ent, 4, 14, 34, 39, pause_frames, fire_frames,

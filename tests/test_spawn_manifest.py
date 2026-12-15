@@ -148,13 +148,12 @@ class SpawnManifestSnapshotTest(unittest.TestCase):
                     "health": 300.0,
                     "mass": 300.0,
                     "gib_health": -120.0,
-                    "monsterinfo.max_ideal_distance": 512.0,
                 }
             },
             "monster_spider": {
                 "defaults": {
                     "health": 400.0,
-                    "mass": 300.0,
+                    "mass": 400.0,
                     "gib_health": -175.0,
                 },
                 "spawnflags": {

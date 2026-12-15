@@ -387,6 +387,12 @@ void infantry_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int dam
 {
 	int		n;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{
@@ -585,6 +591,25 @@ void SP_monster_infantry (edict_t *self)
 	self->health = 100;
 	self->gib_health = -40;
 	self->mass = 200;
+
+	if (self->spawnflags & SPAWNFLAG_CORPSE)
+	{
+		float	r = random();
+
+		if (r < 0.33f)
+			self->s.frame = 144;
+		else if (r < 0.66f)
+			self->s.frame = 169;
+		else
+			self->s.frame = 178;
+		self->s.skinnum |= 1;
+		VectorSet (self->mins, -16, -16, -24);
+		VectorSet (self->maxs, 16, 16, -8);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
+		return;
+	}
 
 	self->pain = infantry_pain;
 	self->die = infantry_die;

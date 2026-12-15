@@ -1135,7 +1135,7 @@ void fire_plasma_bolt(edict_t *self, vec3_t start, vec3_t dir, int damage,
 	bolt->clipmask = MASK_SHOT;
 	bolt->solid = SOLID_BBOX;
 	bolt->s.effects = EF_TRACKER | EF_COLOR_SHELL | EF_BLASTER;
-	bolt->s.renderfx |= RF_WEAPONMODEL | RF_FULLBRIGHT | RF_DEPTHHACK;
+	bolt->s.renderfx |= RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE;
 	VectorClear(bolt->mins);
 	VectorClear(bolt->maxs);
 	if (plasma_type)
@@ -1255,7 +1255,7 @@ void fire_dod(edict_t *self, vec3_t start, vec3_t dir)
 	dod->dmg_radius = 64.0f;
 	dod->classname = "dod";
 
-	gi.sound(self, CHAN_WEAPON, gi.soundindex("dod/dod.wav"), 1, ATTN_NORM, 0);
+	gi.sound(self, CHAN_VOICE, gi.soundindex("dod/dod.wav"), 1, ATTN_NORM, 0);
 	gi.linkentity(dod);
 
 	if (self->client)
@@ -1276,7 +1276,7 @@ static void obliterator_projectile_think(edict_t *self)
 	vectoangles(self->movedir, self->s.angles);
 	self->nextthink = level.time + 0.2f;
 
-	if (self->timestamp + 5.0f < level.time)
+	if (self->timestamp + 60.0f < level.time)
 		self->think = G_FreeEdict;
 }
 
@@ -1303,10 +1303,6 @@ void fire_obliterator_projectile(edict_t *self, vec3_t start, vec3_t dir,
 	VectorCopy(up, rocket->pos2);
 	VectorScale(rocket->pos1, 0.1f, rocket->pos1);
 	VectorScale(rocket->pos2, 0.1f, rocket->pos2);
-
-	VectorCopy(dir, self->movedir);
-	VectorMA(self->movedir, crandom(), self->pos1, self->movedir);
-	VectorMA(self->movedir, crandom(), self->pos2, self->movedir);
 
 	rocket->speed = (float)speed;
 	VectorScale(rocket->movedir, rocket->speed, rocket->velocity);
@@ -1409,7 +1405,7 @@ Handle the detpack coming to rest on world geometry.
 static void detpack_touch(edict_t *self, edict_t *other, cplane_t *plane,
 			csurface_t *surf)
 {
-	if (other == self->owner || self->groundentity)
+	if (other == self->owner || self->enemy)
 		return;
 
 	if (surf && (surf->flags & SURF_SKY))
@@ -1465,7 +1461,7 @@ static void detpack_enforce_limit(edict_t *charge) {
     count++;
 
     if ((ent != charge) &&
-        (oldest == charge || ent->timestamp < oldest->timestamp))
+        (oldest == charge || ent->timestamp <= oldest->timestamp))
       oldest = ent;
   }
 
@@ -1847,11 +1843,11 @@ void fire_proximity_mine(edict_t *self, vec3_t start, vec3_t aimdir, int speed)
 	VectorCopy(start, mine->s.old_origin);
 	vectoangles(aimdir, mine->s.angles);
 	VectorScale(aimdir, speed, mine->velocity);
-	VectorMA(mine->velocity, 200.0f + crandom() * 20.0f, up, mine->velocity);
-	VectorMA(mine->velocity, crandom() * 20.0f, right, mine->velocity);
+	VectorMA(mine->velocity, 200.0f + crandom() * 10.0f, up, mine->velocity);
+	VectorMA(mine->velocity, crandom() * 10.0f, right, mine->velocity);
 	VectorSet(mine->avelocity, 300.0f, 300.0f, 300.0f);
 	mine->movetype = MOVETYPE_TOSS;
-	mine->clipmask = MASK_SHOT;
+	mine->clipmask = MASK_PLAYERSOLID;
 	mine->solid = SOLID_BBOX;
 	VectorSet(mine->mins, -2, -2, -2);
 	VectorSet(mine->maxs, 2, 2, 2);
@@ -1860,7 +1856,7 @@ void fire_proximity_mine(edict_t *self, vec3_t start, vec3_t aimdir, int speed)
 	mine->owner = self;
 	mine->touch = proximity_mine_touch;
 	mine->think = proximity_mine_think;
-	mine->nextthink = level.time + 0.1f;
+	mine->nextthink = 0;
 	mine->classname = "mine";
 	mine->takedamage = DAMAGE_YES;
 	mine->die = proximity_mine_die;

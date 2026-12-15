@@ -199,21 +199,22 @@ actor_run
 */
 static void actor_run(edict_t *self)
 {
-	if ((level.time < self->pain_debounce_time) || self->enemy)
+	if ((level.time < self->pain_debounce_time) && !self->enemy)
 	{
-		if (!(self->monsterinfo.aiflags & AI_STAND_GROUND))
-		{
-			self->monsterinfo.currentmove = &actor_move_run;
-			return;
-		}
-	}
-	else if (self->movetarget)
-	{
-		actor_walk(self);
+		if (self->movetarget)
+			actor_walk(self);
+		else
+			actor_stand(self);
 		return;
 	}
 
-	actor_stand(self);
+	if (self->monsterinfo.aiflags & AI_STAND_GROUND)
+	{
+		actor_stand(self);
+		return;
+	}
+
+	self->monsterinfo.currentmove = &actor_move_run;
 }
 
 mframe_t actor_frames_pain1[] =
@@ -413,9 +414,9 @@ static void actor_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int 
 	(void)attacker;
 	(void)point;
 
-	if (meansOfDeath == 0x23)
+	if (meansOfDeath == MOD_DEATOMIZER)
 	{
-		BecomeExplosion1(self);
+		BecomeDisintegration(self);
 		return;
 	}
 

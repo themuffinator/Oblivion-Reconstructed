@@ -474,59 +474,13 @@ void monster_death_use(edict_t *self) {
   G_UseTargets(self, self->enemy);
 }
 
-/*
-=============
-Monster_SpawnCorpse
-
-Force a monster to spawn in a dead state when the corpse spawnflag is set.
-=============
-*/
-static qboolean Monster_SpawnCorpse(edict_t *self) {
-  if (!self)
-    return false;
-
-  if (!(self->spawnflags & SPAWNFLAG_CORPSE))
-    return false;
-
-  self->think = NULL;
-  self->nextthink = 0;
-  self->svflags |= SVF_DEADMONSTER;
-  self->takedamage = DAMAGE_YES;
-  self->deadflag = DEAD_DEAD;
-  self->max_health = self->health;
-  VectorClear(self->velocity);
-
-  if (self->item) {
-    Drop_Item(self, self->item);
-    self->item = NULL;
-  }
-
-  if (self->die) {
-    self->health = 0;
-    self->die(self, self, self, 0, vec3_origin);
-
-    if (self->monsterinfo.currentmove) {
-      self->s.frame = self->monsterinfo.currentmove->lastframe;
-      if (self->monsterinfo.currentmove->endfunc)
-        self->monsterinfo.currentmove->endfunc(self);
-    }
-  }
-
-  gi.linkentity(self);
-  return true;
-}
-
 //============================================================================
 
 qboolean monster_start(edict_t *self) {
-  qboolean corpse_spawn;
-
   if (deathmatch->value) {
     G_FreeEdict(self);
     return false;
   }
-
-  corpse_spawn = (self->spawnflags & SPAWNFLAG_CORPSE) != 0;
 
   if ((self->spawnflags & 4) && !(self->monsterinfo.aiflags & AI_GOOD_GUY)) {
     self->spawnflags &= ~4;
@@ -535,7 +489,7 @@ qboolean monster_start(edict_t *self) {
     // vtos(self->s.origin));
   }
 
-  if (!(self->monsterinfo.aiflags & AI_GOOD_GUY) && !corpse_spawn)
+  if (!(self->monsterinfo.aiflags & AI_GOOD_GUY))
     level.total_monsters++;
 
   self->nextthink = level.time + FRAMETIME;
@@ -560,11 +514,6 @@ qboolean monster_start(edict_t *self) {
     if (!self->item)
       gi.dprintf("%s at %s has bad item: %s\n", self->classname,
                  vtos(self->s.origin), st.item);
-  }
-
-  if (corpse_spawn) {
-    Monster_SpawnCorpse(self);
-    return false;
   }
 
   // randomize what frame they start on
@@ -683,7 +632,10 @@ void flymonster_start_go(edict_t *self) {
 
   if (!self->yaw_speed)
     self->yaw_speed = 10;
-  self->viewheight = 25;
+  if (self->classname && strcmp(self->classname, "monster_flyer") == 0)
+    self->viewheight = 0;
+  else
+    self->viewheight = 25;
 
   monster_start_go(self);
 
@@ -725,10 +677,11 @@ void deatom_think(edict_t *self) {
 	vec3_t	new_dir;
 	float	dot;
 	float	scale;
+	float	roll;
 
 	self->s.frame = (self->s.frame + 2) % 15;
 
-	if (!self->deatom_target_ent || !self->deatom_target_ent->client)
+	if (!self->deatom_target_ent || !self->deatom_target_ent->inuse)
 	{
 		self->deatom_target_ent = NULL;
 		self->think = G_FreeEdict;
@@ -755,7 +708,9 @@ void deatom_think(edict_t *self) {
 	VectorNormalize(new_dir);
 
 	VectorCopy(new_dir, self->movedir);
+	roll = self->s.angles[ROLL];
 	vectoangles(new_dir, self->s.angles);
+	self->s.angles[ROLL] = roll;
 	VectorScale(new_dir, self->speed, self->velocity);
 
 	self->nextthink = level.time + 0.1f;
@@ -799,7 +754,7 @@ void deatom_touch(edict_t *self, edict_t *other, cplane_t *plane,
 	if (other == g_edicts)
 	{
 		gi.WriteByte(svc_temp_entity);
-		gi.WriteByte(TE_BLUEHYPERBLASTER);
+		gi.WriteByte(TE_FLECHETTE);
 		gi.WritePosition(self->s.origin);
 		if (plane)
 			gi.WriteDir(plane->normal);
@@ -865,7 +820,7 @@ void fire_deatom(edict_t *self, vec3_t start, vec3_t dir, int damage,
 	ent = NULL;
 	while ((ent = findradius(ent, deatom->s.origin, 1024.0f)) != NULL)
 	{
-		if (ent->takedamage != DAMAGE_YES)
+		if (ent->takedamage != DAMAGE_AIM)
 			continue;
 
 		if (!visible(deatom, ent))

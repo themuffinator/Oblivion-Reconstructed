@@ -512,11 +512,6 @@ void soldier_fire (edict_t *self, int flash_number)
 	else if (self->s.skinnum >= 6)
 	{
 		monster_fire_deatom (self, start, aim, 50, 600);
-
-		gi.WriteByte (svc_muzzleflash2);
-		gi.WriteShort (self - g_edicts);
-		gi.WriteByte (flash_index);
-		gi.multicast (start, MULTICAST_PVS);
 	}
 	else
 	{
@@ -1154,6 +1149,12 @@ void soldier_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int dama
 {
 	int		n;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{
@@ -1223,6 +1224,32 @@ void SP_monster_soldier_x (edict_t *self)
 
 	self->mass = 100;
 
+	if (self->spawnflags & SPAWNFLAG_CORPSE)
+	{
+		float	r = random();
+
+		if (r < 0.15f)
+			self->s.frame = 307;
+		else if (r < 0.30f)
+			self->s.frame = 342;
+		else if (r < 0.50f)
+			self->s.frame = 387;
+		else if (r < 0.65f)
+			self->s.frame = 440;
+		else if (r < 0.80f)
+			self->s.frame = 464;
+		else
+			self->s.frame = 474;
+		self->s.skinnum |= 1;
+		self->deadflag = DEAD_DEAD;
+		VectorSet (self->mins, -16, -16, -24);
+		VectorSet (self->maxs, 16, 16, -8);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
+		return;
+	}
+
 	self->pain = soldier_pain;
 	self->die = soldier_die;
 
@@ -1252,6 +1279,10 @@ void SP_monster_soldier_light (edict_t *self)
 		return;
 	}
 
+	self->s.skinnum = 0;
+	self->health = 20;
+	self->gib_health = -30;
+
 	SP_monster_soldier_x (self);
 
 	sound_pain_light = gi.soundindex ("soldier/solpain2.wav");
@@ -1259,10 +1290,6 @@ void SP_monster_soldier_light (edict_t *self)
 	gi.modelindex ("models/objects/laser/tris.md2");
 	gi.soundindex ("misc/lasfly.wav");
 	gi.soundindex ("soldier/solatck2.wav");
-
-	self->s.skinnum = 0;
-	self->health = 20;
-	self->gib_health = -30;
 }
 
 /*QUAKED monster_soldier (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight
@@ -1281,7 +1308,7 @@ void SP_monster_soldier (edict_t *self)
 	sound_death = gi.soundindex ("soldier/soldeth1.wav");
 	gi.soundindex ("soldier/solatck1.wav");
 
-	self->s.skinnum = 2;
+	self->s.skinnum |= 2;
 	self->health = 30;
 	self->gib_health = -30;
 }
@@ -1302,7 +1329,7 @@ void SP_monster_soldier_ss (edict_t *self)
         sound_death_ss = gi.soundindex ("soldier/soldeth3.wav");
         gi.soundindex ("soldier/solatck3.wav");
 
-        self->s.skinnum = 4;
+        self->s.skinnum |= 4;
         self->health = 40;
         self->gib_health = -30;
 }
@@ -1323,7 +1350,7 @@ void SP_monster_soldier_deatom (edict_t *self)
 	sound_death_ss = gi.soundindex ("soldier/soldeth3.wav");
 	gi.soundindex ("soldier/solatck3.wav");
 
-	self->s.skinnum = 6;
+	self->s.skinnum |= 6;
 	self->health = 40;
 	self->gib_health = -30;
 }

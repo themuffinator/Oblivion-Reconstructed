@@ -13352,7 +13352,6 @@
       "defaults": {
         "dmg": 2.0,
         "health": 0.0,
-        "moveinfo.speed": 50.0,
         "wait": 5.0
       },
       "function": "SP_func_door_secret",
@@ -13440,6 +13439,7 @@
     "func_rotate_train": {
       "defaults": {
         "dmg": 100.0,
+        "duration": 0.0,
         "speed": 100.0
       },
       "function": "SP_func_rotate_train",
@@ -13455,7 +13455,9 @@
     "func_rotating": {
       "defaults": {
         "dmg": 2.0,
-        "speed": 100.0
+        "moveinfo.state": 1.0,
+        "speed": 100.0,
+        "style": 1.0
       },
       "function": "SP_func_rotating",
       "spawnflags": {
@@ -13466,9 +13468,7 @@
           16
         ],
         "clears": [],
-        "sets": [
-          1
-        ]
+        "sets": []
       }
     },
     "func_timer": {
@@ -13541,10 +13541,7 @@
       }
     },
     "grenade": {
-      "defaults": {
-        "dmg": 120.0,
-        "speed": 600.0
-      },
+      "defaults": {},
       "function": "SP_grenade",
       "spawnflags": {
         "assignments": [],
@@ -13960,17 +13957,24 @@
       }
     },
     "misc_actor": {
-      "defaults": {},
+      "defaults": {
+        "health": 100.0,
+        "mass": 200.0,
+        "s.modelindex": 255.0,
+        "s.modelindex2": 255.0
+      },
       "function": "SP_misc_actor",
       "spawnflags": {
         "assignments": [],
         "checks": [
+          4,
           8,
           32,
           64
         ],
         "clears": [],
         "sets": [
+          1,
           32
         ]
       }
@@ -14006,9 +14010,7 @@
       }
     },
     "misc_camera": {
-      "defaults": {
-        "stop_time": 0.0
-      },
+      "defaults": {},
       "function": "SP_misc_camera",
       "spawnflags": {
         "assignments": [],
@@ -14018,7 +14020,9 @@
       }
     },
     "misc_camera_target": {
-      "defaults": {},
+      "defaults": {
+        "count": 0.0
+      },
       "function": "SP_misc_camera_target",
       "spawnflags": {
         "assignments": [],
@@ -14042,6 +14046,26 @@
           16,
           32
         ],
+        "clears": [],
+        "sets": []
+      }
+    },
+    "misc_deatomizer_control": {
+      "defaults": {},
+      "function": "SP_misc_deatomizer_control",
+      "spawnflags": {
+        "assignments": [],
+        "checks": [],
+        "clears": [],
+        "sets": []
+      }
+    },
+    "misc_deatomizer_target": {
+      "defaults": {},
+      "function": "SP_misc_deatomizer_target",
+      "spawnflags": {
+        "assignments": [],
+        "checks": [],
         "clears": [],
         "sets": []
       }
@@ -14236,9 +14260,9 @@
     },
     "monster_badass": {
       "defaults": {
-        "gib_health": -200.0,
-        "health": 1000.0,
-        "mass": 600.0
+        "gib_health": 0.0,
+        "health": 1500.0,
+        "mass": 1000.0
       },
       "function": "SP_monster_badass",
       "spawnflags": {
@@ -14259,7 +14283,9 @@
       "function": "SP_monster_berserk",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14301,7 +14327,9 @@
       "function": "SP_monster_brain",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14315,7 +14343,9 @@
       "function": "SP_monster_chick",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14336,10 +14366,7 @@
       "defaults": {
         "gib_health": -120.0,
         "health": 300.0,
-        "mass": 300.0,
-        "monsterinfo.max_ideal_distance": 512.0,
-        "oblivion.cyborg_anchor_stage": 0.0,
-        "oblivion.cyborg_pain_slot": 0.0
+        "mass": 300.0
       },
       "function": "SP_monster_cyborg",
       "spawnflags": {
@@ -14399,7 +14426,9 @@
       "function": "SP_monster_gladiator",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14413,7 +14442,9 @@
       "function": "SP_monster_gunner",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14441,7 +14472,9 @@
       "function": "SP_monster_infantry",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14465,7 +14498,8 @@
         "gib_health": -100.0,
         "health": 200.0,
         "mass": 150.0,
-        "viewheight": 90.0
+        "viewheight": 90.0,
+        "yaw_speed": 20.0
       },
       "function": "SP_monster_kigrax",
       "spawnflags": {
@@ -14534,8 +14568,7 @@
     "monster_soldier": {
       "defaults": {
         "gib_health": -30.0,
-        "health": 30.0,
-        "s.skinnum": 2.0
+        "health": 30.0
       },
       "function": "SP_monster_soldier",
       "spawnflags": {
@@ -14547,10 +14580,8 @@
     },
     "monster_soldier_deatom": {
       "defaults": {
-        "count": 1.0,
-        "gib_health": -40.0,
-        "health": 55.0,
-        "s.skinnum": 4.0
+        "gib_health": -30.0,
+        "health": 40.0
       },
       "function": "SP_monster_soldier_deatom",
       "spawnflags": {
@@ -14577,8 +14608,7 @@
     "monster_soldier_ss": {
       "defaults": {
         "gib_health": -30.0,
-        "health": 40.0,
-        "s.skinnum": 4.0
+        "health": 40.0
       },
       "function": "SP_monster_soldier_ss",
       "spawnflags": {
@@ -14590,10 +14620,9 @@
     },
     "monster_spider": {
       "defaults": {
-        "gib_health": -120.0,
+        "gib_health": -175.0,
         "health": 400.0,
-        "mass": 300.0,
-        "oblivion.spider_combo_next": 0.0
+        "mass": 400.0
       },
       "function": "SP_monster_spider",
       "spawnflags": {
@@ -14629,7 +14658,9 @@
       "function": "SP_monster_tank",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14644,7 +14675,9 @@
       "function": "SP_monster_tank",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          8
+        ],
         "clears": [],
         "sets": []
       }
@@ -14670,7 +14703,9 @@
       }
     },
     "target_actor": {
-      "defaults": {},
+      "defaults": {
+        "speed": 200.0
+      },
       "function": "SP_target_actor",
       "spawnflags": {
         "assignments": [],
@@ -14816,7 +14851,6 @@
     "target_rocket": {
       "defaults": {
         "count": 120.0,
-        "delay": 0.0,
         "dmg_radius": 120.0,
         "speed": 650.0
       },
@@ -15027,7 +15061,9 @@
       "function": "SP_trigger_push",
       "spawnflags": {
         "assignments": [],
-        "checks": [],
+        "checks": [
+          2
+        ],
         "clears": [],
         "sets": []
       }

@@ -309,6 +309,12 @@ void gladiator_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int da
 {
 	int		n;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{
@@ -365,6 +371,18 @@ void SP_monster_gladiator (edict_t *self)
 	self->health = 400;
 	self->gib_health = -175;
 	self->mass = 400;
+
+	if (self->spawnflags & SPAWNFLAG_CORPSE)
+	{
+		self->s.frame = 82;
+		self->s.skinnum |= 1;
+		VectorSet (self->mins, -16, -16, -24);
+		VectorSet (self->maxs, 16, 16, -8);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
+		return;
+	}
 
 	self->pain = gladiator_pain;
 	self->die = gladiator_die;

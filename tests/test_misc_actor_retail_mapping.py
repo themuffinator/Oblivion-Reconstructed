@@ -98,7 +98,8 @@ class MiscActorRetailMappingTests(unittest.TestCase):
 
     def test_actor_die_matches_retail_thresholds(self) -> None:
         block = extract_function_block(self.actor_text, "actor_die")
-        self.assertIn("meansOfDeath == 0x23", block)
+        self.assertIn("meansOfDeath == MOD_DEATOMIZER", block)
+        self.assertIn("BecomeDisintegration(self);", block)
         self.assertIn("self->health <= -80", block)
         self.assertIn("self->s.modelindex2 = 0;", block)
         for token in ("actor_move_death1", "actor_move_death2", "actor_move_death3"):

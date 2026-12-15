@@ -341,7 +341,8 @@ static void rotate_train_find(edict_t *self)
 	else
 		VectorClear(self->rotate_speed);
 
-	self->moveinfo.speed = ent->speed;
+	if (ent->speed > 0.0f)
+		self->moveinfo.speed = ent->speed;
 
 	VectorCopy(ent->s.origin, self->s.origin);
 	gi.linkentity(self);

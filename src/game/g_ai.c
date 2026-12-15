@@ -1115,7 +1115,7 @@ qboolean ai_checkattack (edict_t *self, float dist)
 		{
 			self->enemy = self->oldenemy;
 			self->oldenemy = NULL;
-			HuntTarget (self);
+			Actor_EngageEnemy (self);
 		}
 		else
 		{

@@ -104,7 +104,7 @@ static void RTDU_RemoteViewCmd(edict_t *ent, usercmd_t *ucmd)
 
 		angle = SHORT2ANGLE(ucmd->angles[i]);
 		if (i == PITCH)
-			angle *= (1.0f / 3.0f);
+			angle *= 0.25f;
 
 		ent->client->rtdu.turret->s.angles[i] = angle;
 		ucmd->angles[i] = 0;
@@ -223,13 +223,13 @@ static void RTDU_TurretThink(edict_t *self)
 		return;
 	}
 
-	if (self->timestamp > level.time)
+	if (self->timestamp > 0.0f)
 		self->timestamp = level.time;
 
 	if (self->target_ent)
 	{
 		VectorCopy(self->s.origin, self->target_ent->s.origin);
-		VectorCopy(self->s.angles, self->target_ent->s.angles);
+		VectorCopy(self->velocity, self->target_ent->velocity);
 		gi.linkentity(self->target_ent);
 	}
 
@@ -294,7 +294,7 @@ static void RTDU_InitTurret(edict_t *self)
 	VectorSet(self->mins, -12.0f, -12.0f, -14.0f);
 	VectorSet(self->maxs, 12.0f, 12.0f, 13.0f);
 	self->solid = SOLID_BBOX;
-	self->clipmask = MASK_SHOT;
+	self->clipmask = MASK_PLAYERSOLID;
 	self->movetype = MOVETYPE_TOSS;
 	self->classname = "RTDU";
 	self->s.modelindex = gi.modelindex("models/objects/rtdu/rtdu.md2");

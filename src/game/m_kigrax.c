@@ -31,10 +31,10 @@ enum
 	KIGRAX_FRAME_ATTACK_LAST = 204
 };
 
-#define KIGRAX_STAND_SELECT_CHANCE	0.333333f
+#define KIGRAX_STAND_SELECT_CHANCE	0.3f
 #define KIGRAX_SEARCH_SOUND_CHANCE	0.5f
 #define KIGRAX_MELEE_SKIP_CHANCE	0.1f
-#define KIGRAX_MELEE_PRIMARY_CHANCE	0.9f
+#define KIGRAX_MELEE_PRIMARY_CHANCE	0.7f
 #define KIGRAX_PAIN_COOLDOWN	3.0f
 
 #define KIGRAX_YAW_SPEED	20
@@ -543,9 +543,9 @@ static void kigrax_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
 	(void)attacker;
 	(void)point;
 
-	if (meansOfDeath == 0x23)
+	if (meansOfDeath == MOD_DEATOMIZER)
 	{
-		BecomeExplosion1(self);
+		BecomeDisintegration(self);
 		return;
 	}
 

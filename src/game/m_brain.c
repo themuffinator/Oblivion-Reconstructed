@@ -590,6 +590,12 @@ void brain_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int damage
 	self->s.effects = 0;
 	self->monsterinfo.power_armor_type = POWER_ARMOR_NONE;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{
@@ -650,6 +656,25 @@ void SP_monster_brain (edict_t *self)
 	self->health = 300;
 	self->gib_health = -150;
 	self->mass = 400;
+
+	if (self->spawnflags & SPAWNFLAG_CORPSE)
+	{
+		float	r = random();
+
+		if (r < 0.33f)
+			self->s.frame = 128;
+		else if (r < 0.66f)
+			self->s.frame = 140;
+		else
+			self->s.frame = 145;
+		self->s.skinnum |= 1;
+		VectorSet (self->mins, -16, -16, -24);
+		VectorSet (self->maxs, 16, 16, -8);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
+		return;
+	}
 
 	self->pain = brain_pain;
 	self->die = brain_die;

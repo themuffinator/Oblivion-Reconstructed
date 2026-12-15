@@ -602,6 +602,7 @@ void target_laser_think (edict_t *self)
 			self->spawnflags |= 0x80000000;
 	}
 
+	self->owner = &g_edicts[0];
 	ignore = self;
 	VectorCopy (self->s.origin, start);
 	VectorMA (start, 2048, self->movedir, end);

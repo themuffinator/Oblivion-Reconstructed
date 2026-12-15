@@ -571,9 +571,9 @@ TOUCH_PAIN will hurt players when the brush is moving.
 
 #define ROTATING_START_ON 1
 #define ROTATING_TOUCH_PAIN 2
-#define ROTATING_LOOP 4
 #define ROTATING_ANIMATED 8
 #define ROTATING_ANIMATED_FAST 16
+#define ROTATING_LOOP 32
 
 void rotating_accel(edict_t *self);
 void rotating_decel(edict_t *self);
@@ -628,6 +628,8 @@ void rotating_done(edict_t *self) {
   if (self->spawnflags & ROTATING_LOOP) {
     self->think = rotating_loop_wait;
     self->nextthink = level.time + self->wait;
+  } else {
+    self->touch = NULL;
   }
 }
 
@@ -649,9 +651,13 @@ void rotating_use(edict_t *self, edict_t *other, edict_t *activator) {
   {
     if (self->moveinfo.state == STATE_BOTTOM) {
       self->moveinfo.state = STATE_UP;
+      if (self->spawnflags & ROTATING_TOUCH_PAIN)
+        self->touch = rotating_touch;
       AngleMove_Calc(self, rotating_done);
     } else if (self->moveinfo.state == STATE_TOP) {
       self->moveinfo.state = STATE_DOWN;
+      if (self->spawnflags & ROTATING_TOUCH_PAIN)
+        self->touch = rotating_touch;
       AngleMove_Calc(self, rotating_done);
     }
     return;
@@ -662,7 +668,7 @@ void rotating_use(edict_t *self, edict_t *other, edict_t *activator) {
     // Stop
     self->s.sound = 0;
 
-    if (self->accel)
+    if (self->decel)
       rotating_decel(self);
     else {
       VectorClear(self->avelocity);
@@ -699,6 +705,8 @@ void SP_func_rotating(edict_t *ent) {
     ent->speed = 100;
   if (!ent->dmg)
     ent->dmg = 2;
+  ent->accel *= FRAMETIME;
+  ent->decel *= FRAMETIME;
 
   // Oblivion: Check for 'speeds' (rotate_speed) or 'mangle' (rotate)
   if (!VectorCompare(ent->rotate_speed, vec3_origin)) // "speeds" key

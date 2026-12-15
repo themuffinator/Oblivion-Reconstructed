@@ -119,7 +119,7 @@ class DonutOfDestructionRetailRegression(unittest.TestCase):
 		self.assertIn("dod->dmg = 50;", fire_block)
 		self.assertIn("dod->dmg_radius = 64.0f;", fire_block)
 		self.assertIn('dod->classname = "dod";', fire_block)
-		self.assertIn('gi.sound(self, CHAN_WEAPON, gi.soundindex("dod/dod.wav"), 1, ATTN_NORM, 0);', fire_block)
+		self.assertIn('gi.sound(self, CHAN_VOICE, gi.soundindex("dod/dod.wav"), 1, ATTN_NORM, 0);', fire_block)
 		self.assertIn("self->client->remote_view_cmd_hook = dod_client_reset;", fire_block)
 		self.assertNotIn("dod->health", fire_block)
 		self.assertNotIn("check_dodge", fire_block)

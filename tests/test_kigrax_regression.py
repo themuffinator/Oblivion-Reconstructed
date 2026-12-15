@@ -272,8 +272,8 @@ class KigraxPainDeathRegression(unittest.TestCase):
 
     def test_die_keeps_disintegration_and_direct_death_move(self) -> None:
         die_block = extract_function_block(self.source_text, "kigrax_die")
-        self.assertIn("meansOfDeath == 0x23", die_block)
-        self.assertIn("BecomeExplosion1(self);", die_block)
+        self.assertIn("meansOfDeath == MOD_DEATOMIZER", die_block)
+        self.assertIn("BecomeDisintegration(self);", die_block)
         self.assertIn("self->takedamage = DAMAGE_YES;", die_block)
         self.assertIn("self->monsterinfo.currentmove = &kigrax_move_death;", die_block)
 

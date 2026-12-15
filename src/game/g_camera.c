@@ -499,7 +499,7 @@ static void Camera_Activate(edict_t *self)
 
 	self->delay = 0.0f;
 
-	if (!self->enemy && self->target)
+	if (self->target)
 	{
 		self->enemy = G_PickTarget(self->target);
 		if (!self->enemy)
@@ -562,7 +562,6 @@ Camera_Think
 */
 static void Camera_Think(edict_t *self)
 {
-	vec3_t	current_forward;
 	vec3_t	target;
 	vec3_t	target_dir;
 
@@ -590,19 +589,15 @@ static void Camera_Think(edict_t *self)
 		self->enemy = NULL;
 	else if (self->enemy)
 	{
-		VectorAdd(self->enemy->absmin, self->enemy->absmax, target);
-		VectorScale(target, 0.5f, target);
-		target[2] += self->enemy->viewheight;
+		VectorMA(self->enemy->absmin, 0.5f, self->enemy->size, target);
 		VectorSubtract(target, self->s.origin, target_dir);
+		VectorMA(target_dir, 0.1f, self->enemy->velocity, target_dir);
+		target_dir[2] += self->enemy->viewheight;
 
 		if (!VectorCompare(target_dir, vec3_origin))
 		{
 			VectorNormalize(target_dir);
-			AngleVectors(self->s.angles, current_forward, NULL, NULL);
-			VectorScale(current_forward, 0.9f, current_forward);
-			VectorMA(current_forward, 0.1f, target_dir, current_forward);
-			VectorNormalize(current_forward);
-			vectoangles(current_forward, self->s.angles);
+			vectoangles(target_dir, self->s.angles);
 			gi.linkentity(self);
 		}
 	}

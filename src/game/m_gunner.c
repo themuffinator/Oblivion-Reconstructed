@@ -336,6 +336,12 @@ void gunner_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int damag
 {
 	int		n;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{
@@ -622,6 +628,18 @@ void SP_monster_gunner (edict_t *self)
 	self->health = 175;
 	self->gib_health = -70;
 	self->mass = 200;
+
+	if (self->spawnflags & SPAWNFLAG_CORPSE)
+	{
+		self->s.frame = 200;
+		self->s.skinnum |= 1;
+		VectorSet (self->mins, -16, -16, -24);
+		VectorSet (self->maxs, 16, 16, -8);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
+		return;
+	}
 
 	self->pain = gunner_pain;
 	self->die = gunner_die;

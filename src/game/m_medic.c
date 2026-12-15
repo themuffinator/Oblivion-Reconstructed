@@ -418,6 +418,12 @@ void medic_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int damage
 	if ((self->enemy) && (self->enemy->owner == self))
 		self->enemy->owner = NULL;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 // check for gib
 	if (self->health <= self->gib_health)
 	{

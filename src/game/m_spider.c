@@ -479,11 +479,11 @@ static void spider_melee_hit(edict_t *self)
 
 	if (fire_hit(self, aim, damage, SPIDER_MELEE_KICK))
 	{
-		gi.sound(self, CHAN_WEAPON, sound_melee2, 1.0f, ATTN_NORM, 0.0f);
+		gi.sound(self, CHAN_AUTO, sound_melee2, 1.0f, ATTN_NORM, 0.0f);
 		return;
 	}
 
-	gi.sound(self, CHAN_WEAPON, sound_melee3, 1.0f, ATTN_NORM, 0.0f);
+	gi.sound(self, CHAN_AUTO, sound_melee3, 1.0f, ATTN_NORM, 0.0f);
 }
 
 /*
@@ -665,9 +665,9 @@ static void spider_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
 	(void)attacker;
 	(void)point;
 
-	if (meansOfDeath == 0x23)
+	if (meansOfDeath == MOD_DEATOMIZER)
 	{
-		BecomeExplosion1(self);
+		BecomeDisintegration(self);
 		return;
 	}
 
@@ -824,7 +824,7 @@ void SP_monster_spider(edict_t *self)
 
 	self->health = 400;
 	self->gib_health = -175;
-	self->mass = 300;
+	self->mass = 400;
 
 	if (self->spawnflags & SPAWNFLAG_CORPSE)
 	{

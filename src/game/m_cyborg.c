@@ -627,7 +627,7 @@ static void cyborg_melee(edict_t *self)
 	float	r;
 
 	r = random();
-	if (r < 0.6f)
+	if (r < 0.3f)
 		self->monsterinfo.currentmove = &cyborg_move_melee1;
 	else if (random() < 0.7f)
 		self->monsterinfo.currentmove = &cyborg_move_melee2;
@@ -710,7 +710,7 @@ static void cyborg_pain(edict_t *self, edict_t *other, float kick, int damage)
 	if (skill->value == 3)
 		return;
 
-	if (random() < 0.5f)
+	if (random() < 0.33f)
 	{
 		gi.sound(self, CHAN_VOICE, sound_pain1, 1, ATTN_NORM, 0);
 		self->monsterinfo.currentmove = &cyborg_move_pain1;
@@ -733,9 +733,9 @@ static void cyborg_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
 	int	n;
 	float	r;
 
-	if (meansOfDeath == 0x23)
+	if (meansOfDeath == MOD_DEATOMIZER)
 	{
-		BecomeExplosion1(self);
+		BecomeDisintegration(self);
 		return;
 	}
 

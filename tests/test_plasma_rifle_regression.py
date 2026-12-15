@@ -270,14 +270,8 @@ class PlasmaRifleRetailRegression(unittest.TestCase):
 		client_think_block = extract_function_block(self.p_client_source, "ClientThink")
 
 		self.assertNotIn("Oblivion_UpdateWeaponRegen", think_weapon_block)
-		self.assertRegex(
-			client_think_block,
-			re.compile(
-				r"if\s*\(\s*!client->resp\.spectator\s*\)\s*"
-				r"Oblivion_UpdateWeaponRegen\(ent\);",
-				re.DOTALL,
-			),
-		)
+		self.assertIn("Oblivion_UpdateWeaponRegen(ent);", client_think_block)
+		self.assertNotIn("if (!client->resp.spectator)", client_think_block)
 
 	def test_legacy_plasma_specific_projectile_helpers_are_removed(self) -> None:
 		self.assertNotIn("static void plasma_pistol_touch", self.g_weapon_source)

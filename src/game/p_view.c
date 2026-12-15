@@ -425,7 +425,10 @@ void SV_CalcBlend (edict_t *ent)
 		ent->client->ps.blend[2] = ent->client->ps.blend[3] = 0;
 
 	// add for contents
-	VectorAdd (ent->s.origin, ent->client->ps.viewoffset, vieworg);
+	if (ent->client->remote_view_active && ent->client->remote_view_entity)
+		VectorCopy (ent->client->remote_view_entity->s.origin, vieworg);
+	else
+		VectorAdd (ent->s.origin, ent->client->ps.viewoffset, vieworg);
 	contents = gi.pointcontents (vieworg);
 	if (contents & (CONTENTS_LAVA|CONTENTS_SLIME|CONTENTS_WATER) )
 		ent->client->ps.rdflags |= RDF_UNDERWATER;
@@ -973,10 +976,13 @@ void ClientEndServerFrame (edict_t *ent)
 	// If it wasn't updated here, the view position would lag a frame
 	// behind the body position when pushed -- "sinking into plats"
 	//
-	for (i=0 ; i<3 ; i++)
+	if (!current_client->remote_view_active)
 	{
-		current_client->ps.pmove.origin[i] = ent->s.origin[i]*8.0;
-		current_client->ps.pmove.velocity[i] = ent->velocity[i]*8.0;
+		for (i=0 ; i<3 ; i++)
+		{
+			current_client->ps.pmove.origin[i] = ent->s.origin[i]*8.0;
+			current_client->ps.pmove.velocity[i] = ent->velocity[i]*8.0;
+		}
 	}
 
 	//

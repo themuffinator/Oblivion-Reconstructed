@@ -382,6 +382,12 @@ void berserk_die (edict_t *self, edict_t *inflictor, edict_t *attacker, int dama
 {
 	int		n;
 
+	if (meansOfDeath == MOD_DEATOMIZER)
+	{
+		BecomeDisintegration (self);
+		return;
+	}
+
 	if (self->health <= self->gib_health)
 	{
 		gi.sound (self, CHAN_VOICE, gi.soundindex ("misc/udeath.wav"), 1, ATTN_NORM, 0);
@@ -435,6 +441,29 @@ void SP_monster_berserk (edict_t *self)
 	self->health = 240;
 	self->gib_health = -60;
 	self->mass = 250;
+
+	if (self->spawnflags & SPAWNFLAG_CORPSE)
+	{
+		float	r = random();
+
+		if (r < 0.25f)
+			self->s.frame = 185;
+		else if (r < 0.5f)
+			self->s.frame = 211;
+		else if (r < 0.75f)
+			self->s.frame = 235;
+		else
+			self->s.frame = 243;
+		self->s.skinnum |= 1;
+		self->health = -1;
+		self->deadflag = DEAD_DEAD;
+		VectorSet (self->mins, -16, -16, -24);
+		VectorSet (self->maxs, 16, 16, -8);
+		self->svflags |= SVF_DEADMONSTER;
+		self->nextthink = 0;
+		gi.linkentity (self);
+		return;
+	}
 
 	self->pain = berserk_pain;
 	self->die = berserk_die;

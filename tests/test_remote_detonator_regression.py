@@ -77,7 +77,7 @@ class RemoteDetonatorRetailRegression(unittest.TestCase):
         detpack_block = extract_function_block(self.p_weapon_source, "Weapon_DetonationPack")
         remote_block = extract_function_block(self.p_weapon_source, "Weapon_RemoteDetonator")
 
-        self.assertIn("static int\tpause_frames[]\t= {16, 21, 0};", detpack_block)
+        self.assertIn("static int\tpause_frames[]\t= {16, 21, 30, 0};", detpack_block)
         self.assertIn("static int\tfire_frames[]\t= {10, 14, 0};", detpack_block)
         self.assertIn("Weapon_Generic (ent, 4, 14, 34, 39, pause_frames, fire_frames,", detpack_block)
 
