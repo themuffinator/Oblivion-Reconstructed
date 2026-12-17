@@ -1,0 +1,3 @@
+{
+  "tests/test_spawn_manifest.py::SpawnManifestSnapshotTest::test_func_water_does_not_toggle_spawnflags": true
+}
